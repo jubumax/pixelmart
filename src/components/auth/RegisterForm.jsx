@@ -12,10 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { validateRegister } from "@/lib/validators";
+import AuthDivider from "@/components/auth/AuthDivider";
+import GoogleButton from "@/components/auth/GoogleButton";
+import { withRedirect } from "@/lib/redirect";
 
 const initialValues = { name: "", email: "", photo: "", password: "" };
 
-export default function RegisterForm() {
+export default function RegisterForm({ redirectTo = "/" }) {
     const router = useRouter();
     const [values, setValues] = useState(initialValues);
     const [errors, setErrors] = useState({});
@@ -51,77 +54,83 @@ export default function RegisterForm() {
         }
 
         toast.success("Account created! Welcome to PixelMart.");
-        router.push("/");
+        router.push(redirectTo);
         router.refresh();
     };
 
-    
+
     return (
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div className="space-y-2">
-                <Label htmlFor="name">Full name</Label>
-                <Input
-                    id="name"
-                    autoComplete="name"
-                    placeholder="Your name"
-                    value={values.name}
-                    onChange={(e) => update("name", e.target.value)}
-                    aria-invalid={!!errors.name}
+        <div className="space-y-6">
+
+            <GoogleButton redirectTo={redirectTo} label="Sign up with Google" />
+            <AuthDivider />
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <div className="space-y-2">
+                    <Label htmlFor="name">Full name</Label>
+                    <Input
+                        id="name"
+                        autoComplete="name"
+                        placeholder="Your name"
+                        value={values.name}
+                        onChange={(e) => update("name", e.target.value)}
+                        aria-invalid={!!errors.name}
+                    />
+                    {errors.name && (
+                        <p className="text-sm text-destructive">{errors.name}</p>
+                    )}
+                </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        value={values.email}
+                        onChange={(e) => update("email", e.target.value)}
+                        aria-invalid={!!errors.email}
+                    />
+                    {errors.email && (
+                        <p className="text-sm text-destructive">{errors.email}</p>
+                    )}
+                </div>
+
+                <PhotoField
+                    name={values.name}
+                    value={values.photo}
+                    onChange={(url) => update("photo", url)}
+                    error={errors.photo}
                 />
-                {errors.name && (
-                    <p className="text-sm text-destructive">{errors.name}</p>
-                )}
-            </div>
 
-            <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={values.email}
-                    onChange={(e) => update("email", e.target.value)}
-                    aria-invalid={!!errors.email}
+                <PasswordField
+                    showRules
+                    value={values.password}
+                    onChange={(v) => update("password", v)}
+                    error={errors.password}
                 />
-                {errors.email && (
-                    <p className="text-sm text-destructive">{errors.email}</p>
-                )}
-            </div>
 
-            <PhotoField
-                name={values.name}
-                value={values.photo}
-                onChange={(url) => update("photo", url)}
-                error={errors.photo}
-            />
+                <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                    {submitting ? (
+                        <>
+                            <Loader2 className="size-4 animate-spin" /> Creating account...
+                        </>
+                    ) : (
+                        "Create account"
+                    )}
+                </Button>
 
-            <PasswordField
-                showRules
-                value={values.password}
-                onChange={(v) => update("password", v)}
-                error={errors.password}
-            />
-
-            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-                {submitting ? (
-                    <>
-                        <Loader2 className="size-4 animate-spin" /> Creating account...
-                    </>
-                ) : (
-                    "Create account"
-                )}
-            </Button>
-
-            <p className="text-center text-sm text-muted-foreground">
-                Already have an account?{" "}
-                <Link
-                    href="/login"
-                    className="font-medium text-primary-ink underline-offset-4 hover:underline"
-                >
-                    Login
-                </Link>
-            </p>
-        </form>
+                <p className="text-center text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <Link
+                        href={withRedirect("/login", redirectTo)}
+                        className="font-medium text-primary-ink underline-offset-4 hover:underline"
+                    >
+                        Login
+                    </Link>
+                </p>
+            </form>
+        </div>
     );
 }

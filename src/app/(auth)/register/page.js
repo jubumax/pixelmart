@@ -1,8 +1,12 @@
 import RegisterForm from "@/components/auth/RegisterForm";
+import { getSafeRedirect } from "@/lib/redirect";
 
 export const metadata = { title: "Create account | PixelMart" };
 
-export default function RegisterPage() {
+export default async function RegisterPage({ searchParams }) {
+    const params = await searchParams;
+    const redirectTo = getSafeRedirect(params.redirect);
+
     return (
         <div>
             <h1 className="heading-section">Create your account</h1>
@@ -12,7 +16,7 @@ export default function RegisterPage() {
             </p>
 
             <div className="mt-8">
-                <RegisterForm />
+                <RegisterForm redirectTo={redirectTo} />
             </div>
         </div>
     );

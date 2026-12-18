@@ -60,6 +60,24 @@ export const auth = betterAuth({
         }),
     },
 
+    databaseHooks: {
+        session: {
+            create: {
+                before: async (session, ctx) => {
+                    const user = await ctx?.context.internalAdapter.findUserById(
+                        session.userId
+                    );
+
+                    if (user?.status === "blocked") {
+                        throw new APIError("FORBIDDEN", {
+                            message: "Your account has been blocked. Please contact support.",
+                        });
+                    }
+                },
+            },
+        },
+    },
+
     session: {
         expiresIn: 60 * 60 * 24 * 7,
         updateAge: 60 * 60 * 24,
