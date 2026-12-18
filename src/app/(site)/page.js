@@ -2,7 +2,6 @@ import Container from "@/components/common/Container";
 import SectionHeading from "@/components/common/SectionHeading";
 import FileStamp from "@/components/common/FileStamp";
 import { Button } from "@/components/ui/button";
-import Navbar from "@/components/layout/Navbar";
 
 const swatches = [
   ["bg-background", "paper"],
@@ -18,9 +17,7 @@ const swatches = [
 
 export default function Home() {
   return (
-    <>
-
-      <Navbar />
+    <div>
 
       <main className="section-y">
         <Container className="space-y-12">
@@ -55,6 +52,7 @@ export default function Home() {
           </div>
         </Container>
       </main>
-    </>
+
+    </div>
   );
 }
