@@ -39,6 +39,7 @@ export default function Navbar() {
     setMobileOpen(false);
     await logout();
     router.push("/");
+    router.refresh();
   };
 
   return (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import AuthPanel from "@/components/auth/AuthPanel";
 import Logo from "@/components/common/Logo";
+import GuestGuard from "@/components/guards/GuestGuard";
 
 export default function AuthLayout({ children }) {
     return (
@@ -20,7 +21,11 @@ export default function AuthLayout({ children }) {
                 </header>
 
                 <main className="flex flex-1 items-center justify-center px-6 pb-12 sm:px-10">
-                    <div className="w-full max-w-md">{children}</div>
+                    <div className="w-full max-w-md">
+                        <GuestGuard>
+                            {children}
+                        </GuestGuard>
+                    </div>
                 </main>
             </div>
         </div>
