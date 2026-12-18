@@ -3,6 +3,8 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { client, db } from "@/lib/mongodb";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { isStrongPassword } from "@/lib/validators";
 
 const googleEnabled =
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
@@ -42,6 +44,20 @@ export const auth = betterAuth({
             phone: { type: "string", required: false },
             bio: { type: "string", required: false },
         },
+    },
+
+    hooks: {
+        before: createAuthMiddleware(async (ctx) => {
+            if (
+                ctx.path === "/sign-up/email" &&
+                !isStrongPassword(ctx.body?.password)
+            ) {
+                throw new APIError("BAD_REQUEST", {
+                    message:
+                        "Password must contain an uppercase letter, a lowercase letter and at least 6 characters.",
+                });
+            }
+        }),
     },
 
     session: {
