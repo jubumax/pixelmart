@@ -24,3 +24,11 @@ export const contactInfo = {
     phone: "+880 1601 112233",
     location: "Bangladesh",
 };
+
+export const popularSearches = [
+    "Figma",
+    "Next.js",
+    "Illustration",
+    "Fonts",
+    "Icons",
+];

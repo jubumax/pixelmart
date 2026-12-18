@@ -1,10 +1,11 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 
 export default function Providers({ children }) {
     return (
-        <>
+        <MotionConfig reducedMotion="user">
             {children}
             <Toaster
                 position="top-center"
@@ -18,6 +19,6 @@ export default function Providers({ children }) {
                     },
                 }}
             />
-        </>
+        </MotionConfig>
     );
 }
