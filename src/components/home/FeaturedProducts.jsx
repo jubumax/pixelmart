@@ -1,73 +1,51 @@
 import Link from "next/link";
-import { ArrowRight, CloudOff, PackageOpen } from "lucide-react";
-import Container from "@/components/common/Container";
+import { CloudOff, PackageOpen } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
-import SectionHeading from "@/components/common/SectionHeading";
+import SectionShell from "@/components/home/SectionShell";
 import FadeIn from "@/components/motion/FadeIn";
 import ProductGrid from "@/components/products/ProductGrid";
 import ProductGridSkeleton from "@/components/products/ProductCardSkeleton";
 import { buttonVariants } from "@/components/ui/button";
+import { loadSafely } from "@/lib/safe";
 import { getFeaturedProducts } from "@/services/productService";
 
-function Shell({ children }) {
-    return (
-        <section className="section-y">
-            <Container>
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <SectionHeading
-                        eyebrow="Featured"
-                        title="Top-rated picks from our creators"
-                        description="Hand-picked assets with the best ratings from verified buyers."
-                    />
-
-                    <Link
-                        href="/explore"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink underline-offset-4 hover:underline"
-                    >
-                        View all products <ArrowRight className="size-4" />
-                    </Link>
-                </div>
-
-                <div className="mt-10">{children}</div>
-            </Container>
-        </section>
-    );
-}
+const shell = {
+    eyebrow: "Featured",
+    title: "Top-rated picks from our creators",
+    description: "Hand-picked assets with the best ratings from verified buyers.",
+    href: "/explore",
+    linkLabel: "View all products",
+};
 
 export function FeaturedProductsSkeleton() {
     return (
-        <Shell>
+        <SectionShell {...shell}>
             <ProductGridSkeleton count={6} />
-        </Shell>
+        </SectionShell>
     );
 }
 
 export default async function FeaturedProducts() {
-    let products = [];
-    let failed = false;
-
-    try {
-        products = await getFeaturedProducts(6);
-    } catch (error) {
-        console.error("Featured products failed:", error.message);
-        failed = true;
-    }
+    const { data: products, failed } = await loadSafely(
+        () => getFeaturedProducts(6),
+        "Featured products"
+    );
 
     if (failed) {
         return (
-            <Shell>
+            <SectionShell {...shell}>
                 <EmptyState
                     icon={CloudOff}
                     title="We could not load products"
                     description="Something went wrong while fetching the latest assets. Please refresh the page in a moment."
                 />
-            </Shell>
+            </SectionShell>
         );
     }
 
     if (products.length === 0) {
         return (
-            <Shell>
+            <SectionShell {...shell}>
                 <EmptyState
                     icon={PackageOpen}
                     title="No products yet"
@@ -81,15 +59,15 @@ export default async function FeaturedProducts() {
                         </Link>
                     }
                 />
-            </Shell>
+            </SectionShell>
         );
     }
 
     return (
-        <Shell>
+        <SectionShell {...shell}>
             <FadeIn>
                 <ProductGrid products={products} />
             </FadeIn>
-        </Shell>
+        </SectionShell>
     );
 }
