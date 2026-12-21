@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import BecomeSellerCTA from "@/components/home/BecomeSellerCTA";
 import FeaturedCreators, {
   FeaturedCreatorsSkeleton,
 } from "@/components/home/FeaturedCreators";
@@ -6,9 +7,11 @@ import FeaturedProducts, {
   FeaturedProductsSkeleton,
 } from "@/components/home/FeaturedProducts";
 import Hero from "@/components/home/Hero";
+import HowItWorks from "@/components/home/HowItWorks";
 import TrendingProducts, {
   TrendingProductsSkeleton,
 } from "@/components/home/TrendingProducts";
+import WhyChoose from "@/components/home/WhyChoose";
 
 export default function Home() {
   return (
@@ -27,6 +30,10 @@ export default function Home() {
       <Suspense fallback={<FeaturedCreatorsSkeleton />}>
         <FeaturedCreators />
       </Suspense>
+
+      <WhyChoose />
+      <HowItWorks />
+      <BecomeSellerCTA />
     </>
   );
 }
