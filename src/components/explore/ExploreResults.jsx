@@ -7,13 +7,13 @@ import {
     X,
 } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
+import Pagination from "@/components/common/Pagination";
 import ActiveFilters from "@/components/explore/ActiveFilters";
 import SortSelect from "@/components/explore/SortSelect";
 import ProductGrid from "@/components/products/ProductGrid";
 import { buttonVariants } from "@/components/ui/button";
 import { buildExploreUrl, toQueryString } from "@/lib/productQuery";
 import { getProducts } from "@/services/productService";
-
 
 function ResultsSummary({ total, params }) {
     const { search } = params;
@@ -139,6 +139,16 @@ export default async function ExploreResults({ params, categories = [] }) {
             <ProductGrid
                 products={products}
                 className="sm:grid-cols-2 xl:grid-cols-3"
+            />
+
+            <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                total={pagination.total}
+                limit={pagination.limit}
+                hrefForPage={(nextPage) =>
+                    buildExploreUrl(params, { page: String(nextPage) })
+                }
             />
         </div>
     );
