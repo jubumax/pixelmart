@@ -18,7 +18,7 @@ export const config = {
     matcher: [
         "/dashboard/:path*",
         "/profile/:path*",
-        "/cart/:path*",
+        "/become-seller/:path*",
         "/checkout/:path*",
         "/payment/:path*",
     ],
