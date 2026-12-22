@@ -1,0 +1,371 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+    AlertCircle,
+    Archive,
+    ExternalLink,
+    Loader2,
+    Package,
+    Pencil,
+    PlusCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+import EmptyState from "@/components/common/EmptyState";
+import Pagination from "@/components/common/Pagination";
+import Modal from "@/components/dashboard/Modal";
+import StatusBadge from "@/components/dashboard/StatusBadge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { authFetch } from "@/lib/authFetch";
+import { formatDate, formatPrice } from "@/lib/format";
+
+export default function SellerMyProductsPage() {
+    const [products, setProducts] = useState([]);
+    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 10 });
+    const [statusFilter, setStatusFilter] = useState("");
+    const [loading, setLoading] = useState(true);
+
+    const [editing, setEditing] = useState(null);
+    const [editForm, setEditForm] = useState({
+        name: "",
+        shortDescription: "",
+        description: "",
+        price: "",
+        discountPrice: "",
+    });
+    const [saving, setSaving] = useState(false);
+
+    const loadProducts = useCallback(async (page = 1, status = statusFilter) => {
+        setLoading(true);
+        try {
+            const qs = new URLSearchParams({ page: String(page), limit: "10" });
+            if (status) qs.set("status", status);
+            const data = await authFetch(`/seller/products?${qs.toString()}`);
+            setProducts(data.products || []);
+            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 10 });
+        } catch (err) {
+            toast.error(err.message || "Could not load your products.");
+        } finally {
+            setLoading(false);
+        }
+    }, [statusFilter]);
+
+    useEffect(() => {
+        loadProducts(1, statusFilter);
+    }, [loadProducts, statusFilter]);
+
+    const openEdit = (p) => {
+        setEditing(p);
+        setEditForm({
+            name: p.name || "",
+            shortDescription: p.shortDescription || "",
+            description: p.description || "",
+            price: String(p.price ?? ""),
+            discountPrice: p.discountPrice != null ? String(p.discountPrice) : "",
+        });
+    };
+
+    const handleUpdate = async (e) => {
+        e.preventDefault();
+        if (!editing) return;
+        setSaving(true);
+        try {
+            await authFetch(`/seller/products/${editing.id}`, {
+                method: "PATCH",
+                body: {
+                    name: editForm.name.trim(),
+                    shortDescription: editForm.shortDescription.trim(),
+                    description: editForm.description.trim(),
+                    price: Math.round(Number(editForm.price) * 100) / 100,
+                    discountPrice:
+                        editForm.discountPrice.trim() !== ""
+                            ? Math.round(Number(editForm.discountPrice) * 100) / 100
+                            : null,
+                },
+            });
+            toast.success("Product updated. Important edits return listings to Pending review.");
+            setEditing(null);
+            await loadProducts(pagination.page, statusFilter);
+        } catch (err) {
+            toast.error(err.message || "Could not update product.");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleArchive = async (product) => {
+        if (!window.confirm(`Archive "${product.name}"? It will be hidden from Explore.`)) return;
+        try {
+            await authFetch(`/seller/products/${product.id}`, { method: "DELETE" });
+            toast.success("Product archived.");
+            await loadProducts(pagination.page, statusFilter);
+        } catch (err) {
+            toast.error(err.message || "Could not archive product.");
+        }
+    };
+
+    return (
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 className="font-heading text-xl font-semibold">My Products</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Track approval status, sales, ratings, and rejection feedback.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
+                    >
+                        <option value="">All statuses</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="archived">Archived</option>
+                    </select>
+
+                    <Link
+                        href="/dashboard/seller/products/add"
+                        className={buttonVariants({ size: "sm" })}
+                    >
+                        <PlusCircle className="size-4" />
+                        Add Product
+                    </Link>
+                </div>
+            </div>
+
+            {loading ? (
+                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+            ) : products.length === 0 ? (
+                <EmptyState
+                    icon={Package}
+                    title="No products found"
+                    description="Submit your first digital product to start earning on PixelMart."
+                    action={
+                        <Link
+                            href="/dashboard/seller/products/add"
+                            className={buttonVariants()}
+                        >
+                            Add Product
+                        </Link>
+                    }
+                />
+            ) : (
+                <>
+                    <div className="overflow-x-auto rounded-2xl border bg-card">
+                        <table className="w-full min-w-[820px] text-left text-sm">
+                            <thead className="border-b bg-muted/40 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                <tr>
+                                    <th className="px-5 py-3.5">Product</th>
+                                    <th className="px-5 py-3.5">Category</th>
+                                    <th className="px-5 py-3.5">Price</th>
+                                    <th className="px-5 py-3.5">Sales</th>
+                                    <th className="px-5 py-3.5">Rating</th>
+                                    <th className="px-5 py-3.5">Status</th>
+                                    <th className="px-5 py-3.5">Created</th>
+                                    <th className="px-5 py-3.5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-dashed">
+                                {products.map((p) => (
+                                    <tr key={p.id} className="align-top hover:bg-muted/20">
+                                        <td className="px-5 py-4">
+                                            <div className="flex items-center gap-3">
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={p.thumbnail}
+                                                    alt={p.name}
+                                                    className="size-11 shrink-0 rounded-lg bg-muted object-cover"
+                                                />
+                                                <div className="min-w-0">
+                                                    <p className="max-w-52 truncate font-medium">
+                                                        {p.name}
+                                                    </p>
+                                                    {p.status === "rejected" && p.rejectionReason && (
+                                                        <p className="mt-1 inline-flex items-start gap-1 text-xs text-destructive">
+                                                            <AlertCircle className="mt-0.5 size-3 shrink-0" />
+                                                            <span>Reason: {p.rejectionReason}</span>
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-5 py-4 text-muted-foreground">
+                                            {p.categoryName || p.category}
+                                        </td>
+                                        <td className="px-5 py-4 font-semibold tabular-nums">
+                                            {formatPrice(p.finalPrice ?? p.price)}
+                                        </td>
+                                        <td className="px-5 py-4 tabular-nums">
+                                            {p.totalSales ?? 0}
+                                        </td>
+                                        <td className="px-5 py-4 tabular-nums">
+                                            {p.averageRating ? p.averageRating.toFixed(1) : "—"}
+                                        </td>
+                                        <td className="px-5 py-4">
+                                            <StatusBadge status={p.status} />
+                                        </td>
+                                        <td className="px-5 py-4 text-muted-foreground">
+                                            {formatDate(p.createdAt)}
+                                        </td>
+                                        <td className="px-5 py-4">
+                                            <div className="flex justify-end gap-1.5">
+                                                {p.status === "approved" && (
+                                                    <Link
+                                                        href={`/products/${p.id}`}
+                                                        aria-label="View live listing"
+                                                        className={buttonVariants({
+                                                            variant: "ghost",
+                                                            size: "sm",
+                                                        })}
+                                                    >
+                                                        <ExternalLink className="size-3.5" />
+                                                    </Link>
+                                                )}
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    aria-label="Edit product"
+                                                    onClick={() => openEdit(p)}
+                                                >
+                                                    <Pencil className="size-3.5" />
+                                                </Button>
+                                                {p.status !== "archived" && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        aria-label="Archive product"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() => handleArchive(p)}
+                                                    >
+                                                        <Archive className="size-3.5" />
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <Pagination
+                        page={pagination.page}
+                        totalPages={pagination.totalPages}
+                        total={pagination.total}
+                        limit={pagination.limit}
+                        onPageChange={(page) => loadProducts(page, statusFilter)}
+                    />
+                </>
+            )}
+
+            <Modal
+                open={Boolean(editing)}
+                onClose={() => setEditing(null)}
+                title="Update Product"
+                maxWidth="max-w-xl"
+            >
+                <form onSubmit={handleUpdate} className="space-y-4">
+                    <div>
+                        <Label htmlFor="edit-name">Product Name</Label>
+                        <Input
+                            id="edit-name"
+                            value={editForm.name}
+                            onChange={(e) =>
+                                setEditForm({ ...editForm, name: e.target.value })
+                            }
+                            className="mt-1.5"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <Label htmlFor="edit-short">Short Description</Label>
+                        <Input
+                            id="edit-short"
+                            value={editForm.shortDescription}
+                            onChange={(e) =>
+                                setEditForm({
+                                    ...editForm,
+                                    shortDescription: e.target.value,
+                                })
+                            }
+                            className="mt-1.5"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <Label htmlFor="edit-desc">Full Description</Label>
+                        <textarea
+                            id="edit-desc"
+                            rows={4}
+                            value={editForm.description}
+                            onChange={(e) =>
+                                setEditForm({ ...editForm, description: e.target.value })
+                            }
+                            className="mt-1.5 w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm"
+                            required
+                        />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <Label htmlFor="edit-price">Regular Price ($)</Label>
+                            <Input
+                                id="edit-price"
+                                type="number"
+                                step="0.01"
+                                min="1"
+                                value={editForm.price}
+                                onChange={(e) =>
+                                    setEditForm({ ...editForm, price: e.target.value })
+                                }
+                                className="mt-1.5"
+                                required
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="edit-discount">Discount Price ($)</Label>
+                            <Input
+                                id="edit-discount"
+                                type="number"
+                                step="0.01"
+                                min="1"
+                                value={editForm.discountPrice}
+                                onChange={(e) =>
+                                    setEditForm({
+                                        ...editForm,
+                                        discountPrice: e.target.value,
+                                    })
+                                }
+                                className="mt-1.5"
+                            />
+                        </div>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground">
+                        Updating key product details returns the listing to Pending status for re-approval.
+                    </p>
+
+                    <div className="flex justify-end gap-2 pt-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setEditing(null)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={saving}>
+                            {saving && <Loader2 className="size-4 animate-spin" />}
+                            Save Changes
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
+        </div>
+    );
+}
