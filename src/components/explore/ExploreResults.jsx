@@ -7,18 +7,19 @@ import {
     X,
 } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
+import ActiveFilters from "@/components/explore/ActiveFilters";
+import SortSelect from "@/components/explore/SortSelect";
 import ProductGrid from "@/components/products/ProductGrid";
 import { buttonVariants } from "@/components/ui/button";
-import { toQueryString } from "@/lib/productQuery";
+import { buildExploreUrl, toQueryString } from "@/lib/productQuery";
 import { getProducts } from "@/services/productService";
 
 
 function ResultsSummary({ total, params }) {
-    const { search, page, ...others } = params;
-    const withoutSearch = toQueryString(others);
+    const { search } = params;
 
     return (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-muted-foreground">
                 <span className="font-semibold tabular-nums text-foreground">
                     {total}
@@ -34,7 +35,7 @@ function ResultsSummary({ total, params }) {
 
             {search && (
                 <Link
-                    href={withoutSearch ? `/explore?${withoutSearch}` : "/explore"}
+                    href={buildExploreUrl(params, { search: "" })}
                     className="inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium transition-colors hover:border-foreground"
                 >
                     Clear search <X className="size-3" aria-hidden="true" />
@@ -45,8 +46,6 @@ function ResultsSummary({ total, params }) {
 }
 
 function ResultsError({ error, params }) {
-    const query = toQueryString(params);
-
     if (error.status === 400) {
         return (
             <EmptyState
@@ -62,6 +61,7 @@ function ResultsError({ error, params }) {
         );
     }
 
+    const query = toQueryString(params);
     return (
         <EmptyState
             icon={CloudOff}
@@ -79,7 +79,7 @@ function ResultsError({ error, params }) {
     );
 }
 
-function NoResults({ params }) {
+function NoResults({ params, categories }) {
     const hasFilters = Object.keys(params).some((key) => key !== "page");
 
     if (!hasFilters) {
@@ -93,24 +93,27 @@ function NoResults({ params }) {
     }
 
     return (
-        <EmptyState
-            icon={SearchX}
-            title={
-                params.search
-                    ? `No results for “${params.search}”`
-                    : "No products match these filters"
-            }
-            description="Try a different keyword, or remove some filters to see more products."
-            action={
-                <Link href="/explore" className={buttonVariants()}>
-                    Browse all products
-                </Link>
-            }
-        />
+        <>
+            <ActiveFilters params={params} categories={categories} />
+            <EmptyState
+                icon={SearchX}
+                title={
+                    params.search
+                        ? `No results for “${params.search}”`
+                        : "No products match these filters"
+                }
+                description="Try a different keyword, or remove some filters to see more products."
+                action={
+                    <Link href="/explore" className={buttonVariants()}>
+                        Browse all products
+                    </Link>
+                }
+            />
+        </>
     );
 }
 
-export default async function ExploreResults({ params }) {
+export default async function ExploreResults({ params, categories = [] }) {
     let data;
     try {
         data = await getProducts(params);
@@ -120,12 +123,23 @@ export default async function ExploreResults({ params }) {
     }
 
     const { products, pagination } = data;
-    if (products.length === 0) return <NoResults params={params} />;
+    if (products.length === 0) {
+        return <NoResults params={params} categories={categories} />;
+    }
 
     return (
         <div>
-            <ResultsSummary total={pagination.total} params={params} />
-            <ProductGrid products={products} />
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+                <ResultsSummary total={pagination.total} params={params} />
+                <SortSelect params={params} />
+            </div>
+
+            <ActiveFilters params={params} categories={categories} />
+
+            <ProductGrid
+                products={products}
+                className="sm:grid-cols-2 xl:grid-cols-3"
+            />
         </div>
     );
 }

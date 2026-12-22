@@ -25,3 +25,19 @@ export function pickProductParams(raw = {}) {
 }
 
 export const toQueryString = (params) => new URLSearchParams(params).toString();
+
+
+export function buildExploreUrl(params, overrides = {}) {
+    const merged = { ...params, ...overrides };
+    if (!("page" in overrides)) delete merged.page;
+
+    const clean = Object.fromEntries(
+        Object.entries(merged).filter(
+            ([, value]) =>
+                value !== undefined && value !== null && String(value).trim() !== ""
+        )
+    );
+
+    const query = toQueryString(clean);
+    return query ? `/explore?${query}` : "/explore";
+}
