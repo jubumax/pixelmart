@@ -11,7 +11,7 @@ const shell = {
     eyebrow: "Fresh Drops",
     title: "Recently added assets",
     description: "The newest approved releases just published by independent creators.",
-    href: "/explore?sort=recent",
+    href: "/explore?sort=newest",
     linkLabel: "Browse newest",
     tone: "muted",
 };
