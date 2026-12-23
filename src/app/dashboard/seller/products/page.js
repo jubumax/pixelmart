@@ -6,6 +6,7 @@ import {
     AlertCircle,
     Archive,
     ExternalLink,
+    Eye,
     Loader2,
     Package,
     Pencil,
@@ -23,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate, formatFileSize, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 import { Tip } from "@/components/ui/tooltip";
 
@@ -32,6 +33,8 @@ export default function SellerMyProductsPage() {
     const [statusFilter, setStatusFilter] = useState("");
 
     const [editing, setEditing] = useState(null);
+    const [viewing, setViewing] = useState(null);
+    const [viewLoading, setViewLoading] = useState(false);
     const [editForm, setEditForm] = useState({
         name: "",
         shortDescription: "",
@@ -122,6 +125,20 @@ export default function SellerMyProductsPage() {
             await loadProducts(pagination.page, statusFilter);
         } catch (err) {
             toast.error(err.message || "Could not restore product.");
+        }
+    };
+
+    const openView = async (product) => {
+        setViewing(product);
+        setViewLoading(true);
+        try {
+            const res = await authFetch(`/seller/products/${product.id}`);
+            setViewing(res.product);
+        } catch (err) {
+            toast.error(err.message || "Could not load product details.");
+            setViewing(null);
+        } finally {
+            setViewLoading(false);
         }
     };
 
@@ -237,6 +254,18 @@ export default function SellerMyProductsPage() {
                                         </td>
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-1.5">
+
+                                                <Tip label="View details">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        aria-label="View product details"
+                                                        onClick={() => openView(p)}
+                                                    >
+                                                        <Eye className="size-3.5" />
+                                                    </Button>
+                                                </Tip>
+
                                                 {p.status === "approved" && (
                                                     <Tip label="View live listing">
                                                         <Link
@@ -335,6 +364,7 @@ export default function SellerMyProductsPage() {
                             required
                         />
                     </div>
+
                     <div>
                         <Label htmlFor="edit-short">Short Description</Label>
                         <Input
@@ -363,6 +393,7 @@ export default function SellerMyProductsPage() {
                             required
                         />
                     </div>
+
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <Label htmlFor="edit-price">Regular Price ($)</Label>
@@ -379,6 +410,7 @@ export default function SellerMyProductsPage() {
                                 required
                             />
                         </div>
+
                         <div>
                             <Label htmlFor="edit-discount">Discount Price ($)</Label>
                             <Input
@@ -410,6 +442,7 @@ export default function SellerMyProductsPage() {
                         >
                             Cancel
                         </Button>
+
                         <Button type="submit" disabled={saving}>
                             {saving && <Loader2 className="size-4 animate-spin" />}
                             Save Changes
@@ -417,6 +450,126 @@ export default function SellerMyProductsPage() {
                     </div>
                 </form>
             </Modal>
+
+            <Modal
+                open={Boolean(viewing)}
+                onClose={() => setViewing(null)}
+                title={viewing?.name || "Product Details"}
+                maxWidth="max-w-2xl"
+            >
+                {viewLoading || !viewing ? (
+                    <div className="flex justify-center py-10">
+                        <Loader2 className="size-6 animate-spin text-muted-foreground" />
+                    </div>
+                ) : (
+                    <div className="space-y-5 text-sm">
+                        <div className="flex items-start gap-4">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={viewing.thumbnail}
+                                alt={viewing.name}
+                                className="size-24 shrink-0 rounded-xl bg-muted object-cover"
+                            />
+                            <div className="min-w-0 space-y-2">
+                                <StatusBadge status={viewing.status} />
+                                <p className="text-muted-foreground">
+                                    {viewing.categoryName || viewing.category}
+                                </p>
+
+                                <p className="text-lg font-semibold tabular-nums">
+                                    {formatPrice(viewing.finalPrice ?? viewing.price)}
+                                    {viewing.discountPrice != null && (
+                                        <span className="ml-2 text-sm font-normal text-muted-foreground line-through">
+                                            {formatPrice(viewing.price)}
+                                        </span>
+                                    )}
+                                </p>
+                            </div>
+                        </div>
+
+                        {viewing.status === "rejected" && viewing.rejectionReason && (
+                            <p className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive">
+                                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                                <span>Rejected: {viewing.rejectionReason}</span>
+                            </p>
+                        )}
+
+                        <div>
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                Short Description
+                            </p>
+
+                            <p className="mt-1">{viewing.shortDescription}</p>
+                        </div>
+
+                        <div>
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                Full Description
+                            </p>
+
+                            <p className="mt-1 whitespace-pre-line leading-relaxed text-muted-foreground">
+                                {viewing.description}
+                            </p>
+                        </div>
+
+                        <dl className="grid gap-4 rounded-xl border bg-muted/40 p-4 sm:grid-cols-3">
+                            <div>
+                                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                    File Type
+                                </dt>
+
+                                <dd className="mt-1 font-medium">{viewing.fileType}</dd>
+                            </div>
+
+                            <div>
+                                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                    File Size
+                                </dt>
+
+                                <dd className="mt-1 font-medium">
+                                    {viewing.fileSize ? formatFileSize(viewing.fileSize) : "—"}
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                    Created
+                                </dt>
+
+                                <dd className="mt-1 font-medium">{formatDate(viewing.createdAt)}</dd>
+                            </div>
+                        </dl>
+
+                        {viewing.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                                {viewing.tags.map((tag) => (
+                                    <span
+                                        key={tag}
+                                        className="rounded-full border bg-card px-2.5 py-0.5 text-xs"
+                                    >
+                                        #{tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+
+                        {viewing.previewImages?.length > 0 && (
+                            <div className="grid grid-cols-3 gap-2">
+                                {viewing.previewImages.map((src) => (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        key={src}
+                                        src={src}
+                                        alt="Preview"
+                                        className="aspect-4/3 w-full rounded-lg bg-muted object-cover"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </Modal>
+
         </div>
     );
 }

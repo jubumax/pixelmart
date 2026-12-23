@@ -36,7 +36,7 @@ export default function DashboardShell({ roleLabel, navItems, children }) {
         router.refresh();
     };
 
-    const SidebarContent = () => (
+    const sidebarContent = (
         <div className="flex h-full flex-col">
             <div className="flex h-[72px] items-center justify-between border-b px-5">
                 <Logo />
@@ -117,7 +117,7 @@ export default function DashboardShell({ roleLabel, navItems, children }) {
         <div className="flex min-h-screen w-full bg-background">
             {/* Desktop sidebar */}
             <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r bg-card lg:block">
-                <SidebarContent />
+                {sidebarContent}
             </aside>
 
             {/* Mobile sidebar overlay */}
@@ -128,7 +128,7 @@ export default function DashboardShell({ roleLabel, navItems, children }) {
                         onClick={() => setOpen(false)}
                     />
                     <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r bg-card shadow-xl">
-                        <SidebarContent />
+                        {sidebarContent}
                     </aside>
                 </div>
             )}
