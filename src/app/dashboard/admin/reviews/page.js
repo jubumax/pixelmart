@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/ui/select";
 
 export default function AdminReviewsPage() {
     const [reviews, setReviews] = useState([]);
@@ -85,7 +86,7 @@ export default function AdminReviewsPage() {
                             className="h-9 w-56 pl-9"
                         />
                     </div>
-                    <select
+                    <Select
                         value={ratingFilter}
                         onChange={(e) => setRatingFilter(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -96,7 +97,7 @@ export default function AdminReviewsPage() {
                                 {r} Stars
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
             </div>
 

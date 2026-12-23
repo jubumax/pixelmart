@@ -57,7 +57,7 @@ function CheckoutContent() {
             }
             setLoading(true);
             try {
-                const body = { productIds };
+                const body = { items: productIds.map((productId) => ({ productId })) };
                 if (code) body.couponCode = code;
                 const data = await authFetch("/orders/preview", {
                     method: "POST",
@@ -104,7 +104,7 @@ function CheckoutContent() {
         if (!summary?.canCheckout) return;
         setPaying(true);
         try {
-            const orderBody = { productIds };
+            const orderBody = { items: productIds.map((productId) => ({ productId })) };
             if (summary.coupon?.code) orderBody.couponCode = summary.coupon.code;
 
             const orderRes = await authFetch("/orders", {

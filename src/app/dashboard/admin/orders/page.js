@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState([]);
@@ -60,7 +61,7 @@ export default function AdminOrdersPage() {
                             className="h-9 w-56 pl-9"
                         />
                     </div>
-                    <select
+                    <Select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -70,7 +71,7 @@ export default function AdminOrdersPage() {
                         <option value="pending">Pending</option>
                         <option value="failed">Failed</option>
                         <option value="cancelled">Cancelled</option>
-                    </select>
+                    </Select>
                 </div>
             </div>
 

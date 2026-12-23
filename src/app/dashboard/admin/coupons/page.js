@@ -8,10 +8,13 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function AdminCouponsPage() {
+    const { confirm, confirmDialog } = useConfirm();
     const [coupons, setCoupons] = useState([]);
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
@@ -90,7 +93,17 @@ export default function AdminCouponsPage() {
     };
 
     const handleDelete = async (code) => {
-        if (!window.confirm(`Delete coupon ${code}?`)) return;
+        if (
+            !(await confirm({
+                title: "Delete coupon?",
+                message: `Delete coupon ${code}? This can't be undone.`,
+                confirmLabel: "Delete",
+                destructive: true,
+            }))
+        ) {
+            return;
+        }
+
         try {
             await authFetch(`/admin/coupons/${code}`, { method: "DELETE" });
             toast.success("Coupon deleted.");
@@ -102,6 +115,7 @@ export default function AdminCouponsPage() {
 
     return (
         <div className="space-y-6">
+            {confirmDialog}
             <div>
                 <h2 className="font-heading text-xl font-semibold">
                     Coupons & Discounts
@@ -128,7 +142,7 @@ export default function AdminCouponsPage() {
                 </div>
                 <div>
                     <Label htmlFor="c-type">Type</Label>
-                    <select
+                    <Select
                         id="c-type"
                         value={form.discountType}
                         onChange={(e) => setForm({ ...form, discountType: e.target.value })}
@@ -136,7 +150,7 @@ export default function AdminCouponsPage() {
                     >
                         <option value="percent">Percentage (%)</option>
                         <option value="fixed">Fixed ($)</option>
-                    </select>
+                    </Select>
                 </div>
                 <div>
                     <Label htmlFor="c-val">Value</Label>

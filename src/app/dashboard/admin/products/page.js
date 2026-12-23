@@ -16,10 +16,13 @@ import Pagination from "@/components/common/Pagination";
 import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function AdminProductsPage() {
+    const { confirm, confirmDialog } = useConfirm();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [statusFilter, setStatusFilter] = useState("");
@@ -78,6 +81,9 @@ export default function AdminProductsPage() {
 
     return (
         <div className="space-y-5">
+
+            {confirmDialog}
+
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 className="font-heading text-xl font-semibold">
@@ -88,7 +94,7 @@ export default function AdminProductsPage() {
                     </p>
                 </div>
 
-                <select
+                <Select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -98,7 +104,7 @@ export default function AdminProductsPage() {
                     <option value="approved">Approved</option>
                     <option value="rejected">Rejected</option>
                     <option value="archived">Archived</option>
-                </select>
+                </Select>
             </div>
 
             {loading ? (
@@ -225,19 +231,16 @@ export default function AdminProductsPage() {
                                                     aria-label="Delete product"
                                                     className="text-destructive"
                                                     disabled={busyId === p.id}
-                                                    onClick={() => {
+                                                    onClick={async () => {
                                                         if (
-                                                            window.confirm(
-                                                                `Permanently delete "${p.name}"?`
-                                                            )
+                                                            await confirm({
+                                                                title: "Delete product?",
+                                                                message: `Permanently delete "${p.name}"? This can't be undone.`,
+                                                                confirmLabel: "Delete",
+                                                                destructive: true,
+                                                            })
                                                         ) {
-                                                            doAction(
-                                                                p.id,
-                                                                "",
-                                                                "DELETE",
-                                                                undefined,
-                                                                "Product deleted."
-                                                            );
+                                                            doAction(p.id, "", "DELETE", undefined, "Product deleted.");
                                                         }
                                                     }}
                                                 >

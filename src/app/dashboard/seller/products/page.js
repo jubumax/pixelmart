@@ -19,10 +19,13 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function SellerMyProductsPage() {
+    const { confirm, confirmDialog } = useConfirm();
     const [products, setProducts] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 10 });
     const [statusFilter, setStatusFilter] = useState("");
@@ -97,7 +100,17 @@ export default function SellerMyProductsPage() {
     };
 
     const handleArchive = async (product) => {
-        if (!window.confirm(`Archive "${product.name}"? It will be hidden from Explore.`)) return;
+        if (
+            !(await confirm({
+                title: "Archive product?",
+                message: `Archive "${product.name}"? It will be hidden from Explore.`,
+                confirmLabel: "Archive",
+                destructive: true,
+            }))
+        ) {
+            return;
+        }
+
         try {
             await authFetch(`/seller/products/${product.id}`, { method: "DELETE" });
             toast.success("Product archived.");
@@ -109,6 +122,9 @@ export default function SellerMyProductsPage() {
 
     return (
         <div className="space-y-5">
+
+            {confirmDialog}
+
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 className="font-heading text-xl font-semibold">My Products</h2>
@@ -118,7 +134,7 @@ export default function SellerMyProductsPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <select
+                    <Select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -128,7 +144,7 @@ export default function SellerMyProductsPage() {
                         <option value="pending">Pending</option>
                         <option value="rejected">Rejected</option>
                         <option value="archived">Archived</option>
-                    </select>
+                    </Select>
 
                     <Link
                         href="/dashboard/seller/products/add"

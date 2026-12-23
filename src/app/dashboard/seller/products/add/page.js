@@ -11,6 +11,7 @@ import { apiFetch } from "@/lib/api";
 import { authFetch } from "@/lib/authFetch";
 import { formatFileSize } from "@/lib/format";
 import { uploadToImgbb } from "@/lib/imgbb";
+import { Select } from "@/components/ui/select";
 
 const ALLOWED_TYPES = ["ZIP", "PDF", "FIG", "PSD", "AI", "SVG", "PNG", "PPTX", "EPUB"];
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -182,8 +183,8 @@ export default function SellerAddProductPage() {
                 form.previewImages.length > 0
                     ? form.previewImages
                     : form.thumbnail.trim()
-                      ? [form.thumbnail.trim()]
-                      : [],
+                        ? [form.thumbnail.trim()]
+                        : [],
             price,
             discountPrice,
             tags,
@@ -241,7 +242,7 @@ export default function SellerAddProductPage() {
 
                     <div>
                         <Label htmlFor="p-cat">Category</Label>
-                        <select
+                        <Select
                             id="p-cat"
                             value={form.category}
                             onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -254,7 +255,7 @@ export default function SellerAddProductPage() {
                                     {cat.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         {errors.category && (
                             <p className="mt-1 text-xs text-destructive">{errors.category}</p>
                         )}

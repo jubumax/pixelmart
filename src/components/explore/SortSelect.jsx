@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { buildExploreUrl } from "@/lib/productQuery";
+import { Select } from "@/components/ui/select";
 
 const OPTIONS = [
     { value: "newest", label: "Recently added" },
@@ -25,7 +26,7 @@ export default function SortSelect({ params }) {
     return (
         <label className="inline-flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">Sort by</span>
-            <select
+            <Select
                 value={current}
                 onChange={handleChange}
                 className="h-10 rounded-lg border bg-card px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -35,7 +36,7 @@ export default function SortSelect({ params }) {
                         {option.label}
                     </option>
                 ))}
-            </select>
+            </Select>
         </label>
     );
 }

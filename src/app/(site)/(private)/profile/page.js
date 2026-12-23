@@ -1,28 +1,21 @@
 "use client";
 
 import Container from "@/components/common/Container";
-import UserAvatar from "@/components/common/UserAvatar";
-import { useAuth } from "@/hooks/useAuth";
+import ProfileEditor from "@/components/dashboard/ProfileEditor";
 
 export default function ProfilePage() {
-    const { user } = useAuth();
-
     return (
-        <Container className="section-y">
-            <div className="flex items-center gap-4">
-
-                <UserAvatar user={user} className="size-16 text-xl" />
-
-                <div>
-                    <h1 className="heading-section">{user?.name}</h1>
-                    <p className="text-muted-foreground">{user?.email}</p>
-
-                    <span className="mt-2 inline-block rounded-full bg-muted px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-secondary">
-                        {user?.role}
-                    </span>
+        <section className="py-12 md:py-16">
+            <Container>
+                <div className="mb-8">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
+                        Account Settings
+                    </p>
+                    <h1 className="mt-2 heading-section">Your Profile</h1>
                 </div>
 
-            </div>
-        </Container>
+                <ProfileEditor />
+            </Container>
+        </section>
     );
 }

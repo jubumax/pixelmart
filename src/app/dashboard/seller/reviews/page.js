@@ -9,6 +9,7 @@ import UserAvatar from "@/components/common/UserAvatar";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/ui/select";
 
 export default function SellerReviewsPage() {
     const [reviews, setReviews] = useState([]);
@@ -21,7 +22,7 @@ export default function SellerReviewsPage() {
     useEffect(() => {
         authFetch("/seller/products?limit=50")
             .then((data) => setProducts(data.products || []))
-            .catch(() => {});
+            .catch(() => { });
     }, []);
 
     const loadReviews = useCallback(async (page = 1) => {
@@ -57,7 +58,7 @@ export default function SellerReviewsPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <select
+                    <Select
                         value={productId}
                         onChange={(e) => setProductId(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -68,9 +69,9 @@ export default function SellerReviewsPage() {
                                 {p.name}
                             </option>
                         ))}
-                    </select>
+                    </Select>
 
-                    <select
+                    <Select
                         value={rating}
                         onChange={(e) => setRating(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -81,7 +82,7 @@ export default function SellerReviewsPage() {
                                 {r} Stars
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
             </div>
 

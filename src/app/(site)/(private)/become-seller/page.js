@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiFetch } from "@/lib/api";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 function ApplicationStatusCard({ application }) {
     const status = application.status;
@@ -276,7 +277,7 @@ function BecomeSellerInner() {
 
                 <div>
                     <Label htmlFor="primaryCategory">Primary Category</Label>
-                    <select
+                    <Select
                         id="primaryCategory"
                         value={form.primaryCategory}
                         onChange={(e) =>
@@ -291,7 +292,7 @@ function BecomeSellerInner() {
                                 {cat.name}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                     {errors.primaryCategory && (
                         <p className="mt-1 text-xs text-destructive">
                             {errors.primaryCategory}

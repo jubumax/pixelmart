@@ -12,6 +12,7 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function BuyerPurchasesPage() {
     const [orders, setOrders] = useState([]);
@@ -65,7 +66,7 @@ export default function BuyerPurchasesPage() {
                     </p>
                 </div>
 
-                <select
+                <Select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -75,7 +76,7 @@ export default function BuyerPurchasesPage() {
                     <option value="pending">Pending</option>
                     <option value="failed">Failed</option>
                     <option value="cancelled">Cancelled</option>
-                </select>
+                </Select>
             </div>
 
             {loading ? (

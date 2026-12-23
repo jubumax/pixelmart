@@ -3,33 +3,46 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export default function UserAvatar({ user, className }) {
-  const [failed, setFailed] = useState(false);
-  const initial = (user?.name || user?.email || "?")
-    .trim()
-    .charAt(0)
-    .toUpperCase();
+const SIZE_CLASSES = {
+    sm: "size-9 text-sm",
+    md: "size-11 text-base",
+    lg: "size-16 text-xl",
+};
 
-  if (user?.image && !failed) {
+export default function UserAvatar({ user, size = "sm", className }) {
+    const [failed, setFailed] = useState(false);
+    const initial = (user?.name || user?.email || "?")
+        .trim()
+        .charAt(0)
+        .toUpperCase();
+
+    const sizeClass = SIZE_CLASSES[size] || SIZE_CLASSES.sm;
+
+    if (user?.image && !failed) {
+        return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+                src={user.image}
+                alt={user.name || "User"}
+                onError={() => setFailed(true)}
+                className={cn(
+                    "shrink-0 rounded-full border object-cover",
+                    sizeClass,
+                    className
+                )}
+            />
+        );
+    }
+
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={user.image}
-        alt={user.name || "User"}
-        onError={() => setFailed(true)}
-        className={cn("size-9 rounded-full border object-cover", className)}
-      />
+        <span
+            className={cn(
+                "flex shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-secondary-foreground",
+                sizeClass,
+                className
+            )}
+        >
+            {initial}
+        </span>
     );
-  }
-
-  return (
-    <span
-      className={cn(
-        "flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground",
-        className
-      )}
-    >
-      {initial}
-    </span>
-  );
 }

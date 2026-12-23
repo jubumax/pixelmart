@@ -10,10 +10,13 @@ import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function AdminUsersPage() {
+    const { confirm, confirmDialog } = useConfirm();
     const [users, setUsers] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [search, setSearch] = useState("");
@@ -57,27 +60,22 @@ export default function AdminUsersPage() {
     };
 
     const handleToggleBlock = async (user) => {
-        const isBlocked = user.status === "blocked";
         if (
             !isBlocked &&
-            !window.confirm(`Block ${user.email}? They will lose access immediately.`)
+            !(await confirm({
+                title: "Block user?",
+                message: `Block ${user.email}? They will lose access immediately.`,
+                confirmLabel: "Block user",
+                destructive: true,
+            }))
         ) {
             return;
-        }
-        try {
-            const res = await authFetch(
-                `/admin/users/${user.id}/${isBlocked ? "unblock" : "block"}`,
-                { method: "PATCH", body: isBlocked ? {} : { reason: "Blocked by admin" } }
-            );
-            toast.success(res.message || "User status updated.");
-            await loadUsers(pagination.page);
-        } catch (err) {
-            toast.error(err.message || "Could not update user status.");
         }
     };
 
     return (
         <div className="space-y-5">
+            {confirmDialog}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 className="font-heading text-xl font-semibold">User Management</h2>
@@ -96,7 +94,7 @@ export default function AdminUsersPage() {
                             className="h-9 w-56 pl-9"
                         />
                     </div>
-                    <select
+                    <Select
                         value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -105,8 +103,8 @@ export default function AdminUsersPage() {
                         <option value="buyer">Buyer</option>
                         <option value="seller">Seller</option>
                         <option value="admin">Admin</option>
-                    </select>
-                    <select
+                    </Select>
+                    <Select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
                         className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -114,7 +112,7 @@ export default function AdminUsersPage() {
                         <option value="">All statuses</option>
                         <option value="active">Active</option>
                         <option value="blocked">Blocked</option>
-                    </select>
+                    </Select>
                 </div>
             </div>
 
@@ -151,7 +149,7 @@ export default function AdminUsersPage() {
                                         </td>
                                         <td className="px-5 py-4 text-muted-foreground">{u.email}</td>
                                         <td className="px-5 py-4">
-                                            <select
+                                            <Select
                                                 value={u.role}
                                                 onChange={(e) => handleRoleChange(u.id, e.target.value)}
                                                 className="h-8 rounded-lg border border-input bg-background px-2 text-xs font-medium capitalize"
@@ -159,7 +157,7 @@ export default function AdminUsersPage() {
                                                 <option value="buyer">Buyer</option>
                                                 <option value="seller">Seller</option>
                                                 <option value="admin">Admin</option>
-                                            </select>
+                                            </Select>
                                         </td>
                                         <td className="px-5 py-4">
                                             <StatusBadge status={u.status} />

@@ -10,6 +10,7 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
+import { Select } from "@/components/ui/select";
 
 export default function AdminSellerApplicationsPage() {
     const [applications, setApplications] = useState([]);
@@ -87,7 +88,7 @@ export default function AdminSellerApplicationsPage() {
                     </p>
                 </div>
 
-                <select
+                <Select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="h-9 rounded-lg border border-input bg-card px-3 text-sm"
@@ -96,7 +97,7 @@ export default function AdminSellerApplicationsPage() {
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>
                     <option value="rejected">Rejected</option>
-                </select>
+                </Select>
             </div>
 
             {loading ? (
