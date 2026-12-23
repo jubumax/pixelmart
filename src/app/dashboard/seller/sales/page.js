@@ -1,34 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Pagination from "@/components/common/Pagination";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 
 export default function SellerSalesPage() {
-    const [sales, setSales] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
-    const [loading, setLoading] = useState(true);
 
-    const loadSales = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const data = await authFetch(`/seller/sales?page=${page}&limit=12`);
-            setSales(data.sales || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load sales.");
-        } finally {
-            setLoading(false);
-        }
+    const requestSales = useCallback((page = 1) => {
+        return authFetch(`/seller/sales?page=${page}&limit=12`);
     }, []);
 
-    useEffect(() => {
-        loadSales(1);
-    }, [loadSales]);
+    const { data, loading, reload: loadSales } = useAsyncData(requestSales, {
+        onError: (err) => toast.error(err.message || "Could not load sales."),
+    });
+    const sales = data?.sales || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     return (
         <div className="space-y-5">

@@ -1,33 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { DollarSign, Percent, ShoppingBag, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Pagination from "@/components/common/Pagination";
 import StatCard from "@/components/dashboard/StatCard";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 
 export default function SellerEarningsPage() {
-    const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const requestEarnings = useCallback(
+        (page = 1) => authFetch(`/seller/earnings?page=${page}&limit=12`),
+        []
+    );
 
-    const loadEarnings = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const res = await authFetch(`/seller/earnings?page=${page}&limit=12`);
-            setData(res);
-        } catch (err) {
-            toast.error(err.message || "Could not load earnings.");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        loadEarnings(1);
-    }, [loadEarnings]);
+    const { data, loading, reload: loadEarnings } = useAsyncData(requestEarnings, {
+        onError: (err) => toast.error(err.message || "Could not load earnings."),
+    });
 
     if (loading) {
         return (

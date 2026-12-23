@@ -1,69 +1,56 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { createLocalArrayStore, hydratedStore } from "@/lib/localStore";
 
 const STORAGE_KEY = "pixelmart_cart_v1";
 const CartContext = createContext(null);
 
+const cartStore = createLocalArrayStore(STORAGE_KEY);
+
 export function CartProvider({ children }) {
-    const [items, setItems] = useState([]);
-    const [hydrated, setHydrated] = useState(false);
-
-    useEffect(() => {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) setItems(parsed);
-            }
-        } catch {
-            // ignore corrupted storage
-        } finally {
-            setHydrated(true);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!hydrated) return;
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        } catch {
-            // ignore quota issues
-        }
-    }, [items, hydrated]);
+    const items = useSyncExternalStore(
+        cartStore.subscribe,
+        cartStore.getSnapshot,
+        cartStore.getServerSnapshot
+    );
+    const hydrated = useSyncExternalStore(
+        hydratedStore.subscribe,
+        hydratedStore.getSnapshot,
+        hydratedStore.getServerSnapshot
+    );
 
     const addItem = useCallback((product) => {
-        setItems((prev) => {
-            if (prev.some((item) => item.id === product.id)) {
-                toast.info(`${product.name} is already in your cart.`);
-                return prev;
-            }
-            toast.success(`${product.name} added to cart.`);
-            return [
-                ...prev,
-                {
-                    id: product.id,
-                    name: product.name,
-                    thumbnail: product.thumbnail,
-                    categoryName: product.categoryName,
-                    fileType: product.fileType,
-                    sellerId: product.sellerId,
-                    sellerName: product.sellerName,
-                    price: product.price,
-                    discountPrice: product.discountPrice ?? null,
-                    finalPrice: product.finalPrice ?? product.discountPrice ?? product.price,
-                },
-            ];
-        });
+        const prev = cartStore.getSnapshot();
+        if (prev.some((item) => item.id === product.id)) {
+            toast.info(`${product.name} is already in your cart.`);
+            return;
+        }
+        cartStore.set([
+            ...prev,
+            {
+                id: product.id,
+                name: product.name,
+                thumbnail: product.thumbnail,
+                categoryName: product.categoryName,
+                fileType: product.fileType,
+                sellerId: product.sellerId,
+                sellerName: product.sellerName,
+                price: product.price,
+                discountPrice: product.discountPrice ?? null,
+                finalPrice: product.finalPrice ?? product.discountPrice ?? product.price,
+            },
+        ]);
+        toast.success(`${product.name} added to cart.`);
     }, []);
 
     const removeItem = useCallback((productId) => {
-        setItems((prev) => prev.filter((item) => item.id !== productId));
+        cartStore.set(cartStore.getSnapshot().filter((item) => item.id !== productId));
     }, []);
 
     const clearCart = useCallback(() => {
-        setItems([]);
+        cartStore.set([]);
     }, []);
 
     const hasItem = useCallback(

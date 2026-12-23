@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { MessageSquare, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -8,41 +8,32 @@ import Pagination from "@/components/common/Pagination";
 import Modal from "@/components/dashboard/Modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 
 export default function AdminReviewsPage() {
-    const [reviews, setReviews] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [search, setSearch] = useState("");
     const [ratingFilter, setRatingFilter] = useState("");
-    const [loading, setLoading] = useState(true);
 
     const [removing, setRemoving] = useState(null);
     const [reason, setReason] = useState("");
     const [busy, setBusy] = useState(false);
 
-    const loadReviews = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (search.trim()) qs.set("search", search.trim());
-            if (ratingFilter) qs.set("rating", ratingFilter);
-            const data = await authFetch(`/admin/reviews?${qs.toString()}`);
-            setReviews(data.reviews || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load reviews.");
-        } finally {
-            setLoading(false);
-        }
+    const requestReviews = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (search.trim()) qs.set("search", search.trim());
+        if (ratingFilter) qs.set("rating", ratingFilter);
+        return authFetch(`/admin/reviews?${qs.toString()}`);
     }, [search, ratingFilter]);
 
-    useEffect(() => {
-        loadReviews(1);
-    }, [loadReviews]);
+    const { data, loading, reload: loadReviews } = useAsyncData(requestReviews, {
+        onError: (err) => toast.error(err.message || "Could not load reviews."),
+    });
+    const reviews = data?.reviews || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     const handleRemove = async (e) => {
         e.preventDefault();

@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Loader2, MessageSquare, Pencil, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import UserAvatar from "@/components/common/UserAvatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ROLES } from "@/constants/roles";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { useAuth } from "@/hooks/useAuth";
 import { apiFetch } from "@/lib/api";
 import { authFetch } from "@/lib/authFetch";
@@ -40,54 +41,38 @@ function StarPicker({ value, onChange }) {
 
 export default function ProductReviews({ productId, sellerId }) {
     const { user } = useAuth();
-    const [reviews, setReviews] = useState([]);
-    const [breakdown, setBreakdown] = useState({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 });
-    const [total, setTotal] = useState(0);
-    const [loading, setLoading] = useState(true);
-
-    const [eligible, setEligible] = useState(false);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState("");
     const [editingId, setEditingId] = useState(null);
     const [submitting, setSubmitting] = useState(false);
 
-    const loadReviews = useCallback(async () => {
-        setLoading(true);
-        try {
-            const data = await apiFetch(`/reviews/product/${productId}?limit=20`);
-            setReviews(data.reviews || []);
-            setBreakdown(data.breakdown || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 });
-            setTotal(data.pagination?.total ?? 0);
-        } catch {
-            // ignore silently
-        } finally {
-            setLoading(false);
-        }
-    }, [productId]);
+    const requestReviews = useCallback(
+        () => apiFetch(`/reviews/product/${productId}?limit=20`),
+        [productId]
+    );
+    const { data: reviewData, loading, reload: loadReviews } = useAsyncData(requestReviews);
+    const reviews = reviewData?.reviews || [];
+    const breakdown = reviewData?.breakdown || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    const total = reviewData?.pagination?.total ?? 0;
 
-    const checkEligibility = useCallback(async () => {
-        if (!user || user.role !== ROLES.BUYER || user.id === sellerId) {
-            setEligible(false);
-            return;
-        }
+    // only buyers (not the seller) can review
+    const userId = user?.id;
+    const canReviewAtAll = Boolean(user) && user.role === ROLES.BUYER && userId !== sellerId;
+    const requestEligibility = useCallback(async () => {
         try {
             const data = await authFetch("/reviews/mine");
-            const canReview = (data.eligibleProducts || []).some(
-                (p) => p.productId === productId
-            );
-            setEligible(canReview);
+            return (data.eligibleProducts || []).some((p) => p.productId === productId);
         } catch {
-            setEligible(false);
+            return false;
         }
-    }, [user, sellerId, productId]);
-
-    useEffect(() => {
-        loadReviews();
-    }, [loadReviews]);
-
-    useEffect(() => {
-        checkEligibility();
-    }, [checkEligibility]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [productId, userId]);
+    const {
+        data: eligibleData,
+        loading: eligibilityLoading,
+        reload: checkEligibility,
+    } = useAsyncData(canReviewAtAll ? requestEligibility : null);
+    const eligible = canReviewAtAll && !eligibilityLoading && Boolean(eligibleData);
 
     const myReview = user ? reviews.find((r) => r.buyerId === user.id) : null;
     const showForm = Boolean(editingId) || (eligible && !myReview);

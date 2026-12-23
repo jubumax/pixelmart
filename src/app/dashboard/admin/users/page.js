@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Ban, CheckCircle2, Eye, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -11,40 +11,31 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminUsersPage() {
     const { confirm, confirmDialog } = useConfirm();
-    const [users, setUsers] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState(null);
 
-    const loadUsers = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (search.trim()) qs.set("search", search.trim());
-            if (roleFilter) qs.set("role", roleFilter);
-            if (statusFilter) qs.set("status", statusFilter);
-            const data = await authFetch(`/admin/users?${qs.toString()}`);
-            setUsers(data.users || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load users.");
-        } finally {
-            setLoading(false);
-        }
+    const requestUsers = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (search.trim()) qs.set("search", search.trim());
+        if (roleFilter) qs.set("role", roleFilter);
+        if (statusFilter) qs.set("status", statusFilter);
+        return authFetch(`/admin/users?${qs.toString()}`);
     }, [search, roleFilter, statusFilter]);
 
-    useEffect(() => {
-        loadUsers(1);
-    }, [loadUsers]);
+    const { data, loading, reload: loadUsers } = useAsyncData(requestUsers, {
+        onError: (err) => toast.error(err.message || "Could not load users."),
+    });
+    const users = data?.users || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     const handleRoleChange = async (userId, nextRole) => {
         try {

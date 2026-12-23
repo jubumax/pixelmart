@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
 import StatusBadge from "@/components/dashboard/StatusBadge";
@@ -24,28 +24,30 @@ export default function ProfileEditor({ extraHeader = null }) {
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
 
-    const loadProfile = useCallback(async () => {
-        setLoading(true);
-        try {
-            const data = await authFetch("/users/me");
-            const p = data.user;
-            setProfile(p);
-            setForm({
-                name: p.name || "",
-                image: p.image || "",
-                phone: p.phone || "",
-                bio: p.bio || "",
-            });
-        } catch (error) {
-            toast.error(error.message || "Could not load profile.");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
     useEffect(() => {
-        loadProfile();
-    }, [loadProfile]);
+        let ignore = false;
+        authFetch("/users/me")
+            .then((data) => {
+                if (ignore) return;
+                const p = data.user;
+                setProfile(p);
+                setForm({
+                    name: p.name || "",
+                    image: p.image || "",
+                    phone: p.phone || "",
+                    bio: p.bio || "",
+                });
+            })
+            .catch((error) => {
+                if (!ignore) toast.error(error.message || "Could not load profile.");
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, []);
 
     const handlePhotoUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -68,9 +70,9 @@ export default function ProfileEditor({ extraHeader = null }) {
         try {
             const payload = {
                 name: form.name.trim(),
-                image: form.image.trim() || null,
-                phone: form.phone.trim() || null,
-                bio: form.bio.trim() || null,
+                image: form.image.trim(),
+                phone: form.phone.trim(),
+                bio: form.bio.trim(),
             };
             const data = await authFetch("/users/me", {
                 method: "PATCH",
@@ -79,7 +81,9 @@ export default function ProfileEditor({ extraHeader = null }) {
             setProfile(data.user);
             toast.success("Profile updated successfully.");
         } catch (error) {
-            toast.error(error.message || "Could not update profile.");
+            const fieldErrors = error.details?.errors;
+            const first = fieldErrors ? Object.values(fieldErrors)[0] : null;
+            toast.error(first || error.message || "Could not update profile.");
         } finally {
             setSaving(false);
         }

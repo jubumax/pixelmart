@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Loader2, PlusCircle, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -9,14 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminCouponsPage() {
     const { confirm, confirmDialog } = useConfirm();
-    const [coupons, setCoupons] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
 
     const [form, setForm] = useState({
@@ -29,21 +28,14 @@ export default function AdminCouponsPage() {
         expiresAt: "",
     });
 
-    const loadCoupons = useCallback(async () => {
-        setLoading(true);
-        try {
-            const data = await authFetch("/admin/coupons");
-            setCoupons(data.coupons || []);
-        } catch (err) {
-            toast.error(err.message || "Could not load coupons.");
-        } finally {
-            setLoading(false);
-        }
+    const requestCoupons = useCallback(() => {
+        return authFetch("/admin/coupons");
     }, []);
 
-    useEffect(() => {
-        loadCoupons();
-    }, [loadCoupons]);
+    const { data, loading, reload: loadCoupons } = useAsyncData(requestCoupons, {
+        onError: (err) => toast.error(err.message || "Could not load coupons."),
+    });
+    const coupons = data?.coupons || [];
 
     const handleCreate = async (e) => {
         e.preventDefault();

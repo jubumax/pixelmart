@@ -1,20 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Loader2, MessageSquare, Pencil, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Modal from "@/components/dashboard/Modal";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function BuyerReviewsPage() {
-    const [reviews, setReviews] = useState([]);
-    const [eligible, setEligible] = useState([]);
-    const [loading, setLoading] = useState(true);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [activeProduct, setActiveProduct] = useState(null);
@@ -23,22 +21,15 @@ export default function BuyerReviewsPage() {
     const [comment, setComment] = useState("");
     const [saving, setSaving] = useState(false);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        try {
-            const data = await authFetch("/reviews/mine");
-            setReviews(data.reviews || []);
-            setEligible(data.eligibleProducts || []);
-        } catch (err) {
-            toast.error(err.message || "Could not load reviews.");
-        } finally {
-            setLoading(false);
-        }
+    const requestData = useCallback(() => {
+        return authFetch("/reviews/mine");
     }, []);
 
-    useEffect(() => {
-        loadData();
-    }, [loadData]);
+    const { data, loading, reload: loadData } = useAsyncData(requestData, {
+        onError: (err) => toast.error(err.message || "Could not load reviews."),
+    });
+    const reviews = data?.reviews || [];
+    const eligible = data?.eligibleProducts || [];
 
     const openCreate = (product) => {
         setEditingReview(null);

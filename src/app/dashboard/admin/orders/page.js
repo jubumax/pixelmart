@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Eye, Search, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -9,37 +9,28 @@ import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminOrdersPage() {
-    const [orders, setOrders] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState(null);
 
-    const loadOrders = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (search.trim()) qs.set("search", search.trim());
-            if (statusFilter) qs.set("status", statusFilter);
-            const data = await authFetch(`/admin/orders?${qs.toString()}`);
-            setOrders(data.orders || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load orders.");
-        } finally {
-            setLoading(false);
-        }
+    const requestOrders = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (search.trim()) qs.set("search", search.trim());
+        if (statusFilter) qs.set("status", statusFilter);
+        return authFetch(`/admin/orders?${qs.toString()}`);
     }, [search, statusFilter]);
 
-    useEffect(() => {
-        loadOrders(1);
-    }, [loadOrders]);
+    const { data, loading, reload: loadOrders } = useAsyncData(requestOrders, {
+        onError: (err) => toast.error(err.message || "Could not load orders."),
+    });
+    const orders = data?.orders || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     return (
         <div className="space-y-5">

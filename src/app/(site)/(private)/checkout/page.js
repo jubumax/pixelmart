@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -21,6 +21,7 @@ import { useCart } from "@/components/providers/CartProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ROLES } from "@/constants/roles";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatPrice } from "@/lib/format";
 
@@ -40,62 +41,54 @@ function CheckoutContent() {
         return cartItems.map((item) => item.id);
     }, [buyNowId, cartItems]);
 
-    const [summary, setSummary] = useState(null);
-    const [loading, setLoading] = useState(true);
     const [couponInput, setCouponInput] = useState("");
-    const [appliedCode, setAppliedCode] = useState("");
     const [applyingCoupon, setApplyingCoupon] = useState(false);
     const [paying, setPaying] = useState(false);
+    // keep coupon when cart changes
+    const appliedCodeRef = useRef("");
 
-    const loadPreview = useCallback(
-        async (code = appliedCode) => {
-            if (!hydrated && !buyNowId) return;
-            if (productIds.length === 0) {
-                setSummary(null);
-                setLoading(false);
-                return;
+    const ready = hydrated || Boolean(buyNowId);
+    const idsKey = productIds.join(",");
+
+    const requestPreview = useCallback(
+        async (code = appliedCodeRef.current) => {
+            const body = { items: idsKey.split(",").map((productId) => ({ productId })) };
+            if (code) body.couponCode = code;
+            const data = await authFetch("/orders/preview", { method: "POST", body });
+            if (data.summary?.couponError) {
+                toast.error(data.summary.couponError);
+                if (code) appliedCodeRef.current = "";
+            } else if (code && data.summary?.coupon) {
+                toast.success(`Coupon ${data.summary.coupon.code} applied!`);
             }
-            setLoading(true);
-            try {
-                const body = { items: productIds.map((productId) => ({ productId })) };
-                if (code) body.couponCode = code;
-                const data = await authFetch("/orders/preview", {
-                    method: "POST",
-                    body,
-                });
-                setSummary(data.summary);
-                if (data.summary?.couponError) {
-                    toast.error(data.summary.couponError);
-                    if (code) setAppliedCode("");
-                } else if (code && data.summary?.coupon) {
-                    toast.success(`Coupon ${data.summary.coupon.code} applied!`);
-                }
-            } catch (error) {
-                toast.error(error.message || "Could not load checkout summary.");
-            } finally {
-                setLoading(false);
-            }
+            return data.summary;
         },
-        [hydrated, buyNowId, productIds, appliedCode]
+        [idsKey]
     );
 
-    useEffect(() => {
-        loadPreview(appliedCode);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [hydrated, buyNowId, productIds.join(",")]);
+    const hasItems = ready && productIds.length > 0;
+    const {
+        data: previewSummary,
+        loading: previewLoading,
+        reload: loadPreview,
+    } = useAsyncData(hasItems ? requestPreview : null, {
+        onError: (error) => toast.error(error.message || "Could not load checkout summary."),
+    });
+    const summary = hasItems ? previewSummary ?? null : null;
+    const loading = !ready || previewLoading;
 
     const handleApplyCoupon = async (e) => {
         e.preventDefault();
         const trimmed = couponInput.trim().toUpperCase();
         if (!trimmed) return;
         setApplyingCoupon(true);
-        setAppliedCode(trimmed);
+        appliedCodeRef.current = trimmed;
         await loadPreview(trimmed);
         setApplyingCoupon(false);
     };
 
     const handleRemoveCoupon = async () => {
-        setAppliedCode("");
+        appliedCodeRef.current = "";
         setCouponInput("");
         await loadPreview("");
     };

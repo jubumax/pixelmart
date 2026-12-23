@@ -15,16 +15,15 @@ function SuccessContent() {
     const sessionId = searchParams.get("session_id");
     const { clearCart } = useCart();
 
-    const [status, setStatus] = useState("verifying"); // verifying | paid | unpaid | error
+    const [verifyStatus, setStatus] = useState("verifying");
     const [order, setOrder] = useState(null);
-    const [errorMsg, setErrorMsg] = useState("");
+    const [verifyError, setErrorMsg] = useState("");
+
+    const status = sessionId ? verifyStatus : "error";
+    const errorMsg = sessionId ? verifyError : "Missing payment session ID.";
 
     useEffect(() => {
-        if (!sessionId) {
-            setStatus("error");
-            setErrorMsg("Missing payment session ID.");
-            return;
-        }
+        if (!sessionId) return;
 
         let cancelled = false;
         authFetch("/payments/verify", {

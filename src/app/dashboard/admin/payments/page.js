@@ -1,42 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CreditCard, Search } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Pagination from "@/components/common/Pagination";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Input } from "@/components/ui/input";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminPaymentsPage() {
-    const [payments, setPayments] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
 
-    const loadPayments = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (search.trim()) qs.set("search", search.trim());
-            if (statusFilter) qs.set("status", statusFilter);
-            const data = await authFetch(`/admin/payments?${qs.toString()}`);
-            setPayments(data.payments || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load payments.");
-        } finally {
-            setLoading(false);
-        }
+    const requestPayments = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (search.trim()) qs.set("search", search.trim());
+        if (statusFilter) qs.set("status", statusFilter);
+        return authFetch(`/admin/payments?${qs.toString()}`);
     }, [search, statusFilter]);
 
-    useEffect(() => {
-        loadPayments(1);
-    }, [loadPayments]);
+    const { data, loading, reload: loadPayments } = useAsyncData(requestPayments, {
+        onError: (err) => toast.error(err.message || "Could not load payments."),
+    });
+    const payments = data?.payments || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     return (
         <div className="space-y-5">

@@ -6,18 +6,16 @@ import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Pagination from "@/components/common/Pagination";
 import UserAvatar from "@/components/common/UserAvatar";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 
 export default function SellerReviewsPage() {
-    const [reviews, setReviews] = useState([]);
     const [products, setProducts] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [productId, setProductId] = useState("");
     const [rating, setRating] = useState("");
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         authFetch("/seller/products?limit=50")
@@ -25,25 +23,18 @@ export default function SellerReviewsPage() {
             .catch(() => { });
     }, []);
 
-    const loadReviews = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (productId) qs.set("productId", productId);
-            if (rating) qs.set("rating", rating);
-            const data = await authFetch(`/seller/reviews?${qs.toString()}`);
-            setReviews(data.reviews || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load reviews.");
-        } finally {
-            setLoading(false);
-        }
+    const requestReviews = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (productId) qs.set("productId", productId);
+        if (rating) qs.set("rating", rating);
+        return authFetch(`/seller/reviews?${qs.toString()}`);
     }, [productId, rating]);
 
-    useEffect(() => {
-        loadReviews(1);
-    }, [loadReviews]);
+    const { data, loading, reload: loadReviews } = useAsyncData(requestReviews, {
+        onError: (err) => toast.error(err.message || "Could not load reviews."),
+    });
+    const reviews = data?.reviews || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     return (
         <div className="space-y-5">

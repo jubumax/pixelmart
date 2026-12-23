@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CheckCircle2, ExternalLink, Store, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -8,38 +8,29 @@ import Pagination from "@/components/common/Pagination";
 import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminSellerApplicationsPage() {
-    const [applications, setApplications] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [statusFilter, setStatusFilter] = useState("pending");
-    const [loading, setLoading] = useState(true);
 
     const [rejecting, setRejecting] = useState(null);
     const [reason, setReason] = useState("");
     const [busyId, setBusyId] = useState(null);
 
-    const loadApps = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (statusFilter) qs.set("status", statusFilter);
-            const data = await authFetch(`/admin/seller-applications?${qs.toString()}`);
-            setApplications(data.applications || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load applications.");
-        } finally {
-            setLoading(false);
-        }
+    const requestApps = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (statusFilter) qs.set("status", statusFilter);
+        return authFetch(`/admin/seller-applications?${qs.toString()}`);
     }, [statusFilter]);
 
-    useEffect(() => {
-        loadApps(1);
-    }, [loadApps]);
+    const { data, loading, reload: loadApps } = useAsyncData(requestApps, {
+        onError: (err) => toast.error(err.message || "Could not load applications."),
+    });
+    const applications = data?.applications || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     const handleApprove = async (app) => {
         setBusyId(app.id);

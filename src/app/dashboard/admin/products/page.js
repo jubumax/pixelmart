@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
     Archive,
     CheckCircle2,
@@ -17,40 +17,31 @@ import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function AdminProductsPage() {
     const { confirm, confirmDialog } = useConfirm();
-    const [products, setProducts] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 12 });
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
 
     const [viewing, setViewing] = useState(null);
     const [rejecting, setRejecting] = useState(null);
     const [reason, setReason] = useState("");
     const [busyId, setBusyId] = useState(null);
 
-    const loadProducts = useCallback(async (page = 1) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "12" });
-            if (statusFilter) qs.set("status", statusFilter);
-            const data = await authFetch(`/admin/products?${qs.toString()}`);
-            setProducts(data.products || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 });
-        } catch (err) {
-            toast.error(err.message || "Could not load products.");
-        } finally {
-            setLoading(false);
-        }
+    const requestProducts = useCallback((page = 1) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "12" });
+        if (statusFilter) qs.set("status", statusFilter);
+        return authFetch(`/admin/products?${qs.toString()}`);
     }, [statusFilter]);
 
-    useEffect(() => {
-        loadProducts(1);
-    }, [loadProducts]);
+    const { data, loading, reload: loadProducts } = useAsyncData(requestProducts, {
+        onError: (err) => toast.error(err.message || "Could not load products."),
+    });
+    const products = data?.products || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     const doAction = async (id, path, method = "PATCH", body, msg) => {
         setBusyId(id);

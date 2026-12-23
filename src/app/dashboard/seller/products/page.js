@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import {
     AlertCircle,
@@ -20,16 +20,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function SellerMyProductsPage() {
     const { confirm, confirmDialog } = useConfirm();
-    const [products, setProducts] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 10 });
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
 
     const [editing, setEditing] = useState(null);
     const [editForm, setEditForm] = useState({
@@ -41,24 +39,17 @@ export default function SellerMyProductsPage() {
     });
     const [saving, setSaving] = useState(false);
 
-    const loadProducts = useCallback(async (page = 1, status = statusFilter) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "10" });
-            if (status) qs.set("status", status);
-            const data = await authFetch(`/seller/products?${qs.toString()}`);
-            setProducts(data.products || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 10 });
-        } catch (err) {
-            toast.error(err.message || "Could not load your products.");
-        } finally {
-            setLoading(false);
-        }
+    const requestProducts = useCallback((page = 1, status = statusFilter) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "10" });
+        if (status) qs.set("status", status);
+        return authFetch(`/seller/products?${qs.toString()}`);
     }, [statusFilter]);
 
-    useEffect(() => {
-        loadProducts(1, statusFilter);
-    }, [loadProducts, statusFilter]);
+    const { data, loading, reload: loadProducts } = useAsyncData(requestProducts, {
+        onError: (err) => toast.error(err.message || "Could not load your products."),
+    });
+    const products = data?.products || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 10 };
 
     const openEdit = (p) => {
         setEditing(p);

@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { toast } from "sonner";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { useAuth } from "@/hooks/useAuth";
 import { authFetch } from "@/lib/authFetch";
 import { ROLES } from "@/constants/roles";
@@ -12,31 +13,15 @@ export function WishlistProvider({ children }) {
     const { user } = useAuth();
     const isBuyer = user?.role === ROLES.BUYER;
 
-    const [ids, setIds] = useState([]);
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(false);
-
-    const refresh = useCallback(async () => {
-        if (!isBuyer) {
-            setIds([]);
-            setProducts([]);
-            return;
-        }
-        setLoading(true);
-        try {
-            const data = await authFetch("/wishlist");
-            setIds(data.productIds || []);
-            setProducts(data.products || []);
-        } catch {
-            // fail silently in background hydration
-        } finally {
-            setLoading(false);
-        }
-    }, [isBuyer]);
-
-    useEffect(() => {
-        refresh();
-    }, [refresh]);
+    const userId = user?.id;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const requestWishlist = useCallback(() => authFetch("/wishlist"), [userId]);
+    const { data, loading, reload: refresh, setData } = useAsyncData(
+        isBuyer ? requestWishlist : null
+    );
+    const current = isBuyer && !loading ? data : undefined;
+    const ids = useMemo(() => current?.productIds || [], [current]);
+    const products = useMemo(() => current?.products || [], [current]);
 
     const toggleWishlist = useCallback(
         async (productId, productName) => {
@@ -54,8 +39,7 @@ export function WishlistProvider({ children }) {
                 const data = await authFetch(`/wishlist/${productId}`, {
                     method: exists ? "DELETE" : "POST",
                 });
-                setIds(data.productIds || []);
-                setProducts(data.products || []);
+                setData(data);
                 toast.success(
                     exists
                         ? `${productName || "Item"} removed from wishlist.`
@@ -67,7 +51,7 @@ export function WishlistProvider({ children }) {
                 return exists;
             }
         },
-        [user, isBuyer, ids]
+        [user, isBuyer, ids, setData]
     );
 
     const isWishlisted = useCallback(

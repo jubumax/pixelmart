@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { GitCompareArrows, ShoppingCart, Trash2 } from "lucide-react";
@@ -11,6 +11,7 @@ import Rating from "@/components/common/Rating";
 import { useCart } from "@/components/providers/CartProvider";
 import { useCompare } from "@/components/providers/CompareProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatFileSize, formatPrice } from "@/lib/format";
 
@@ -24,22 +25,13 @@ function CompareContent() {
         ? queryIds.split(",").filter(Boolean).slice(0, 3)
         : compareItems.map((i) => i.id);
 
-    const [products, setProducts] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        if (ids.length === 0) {
-            setProducts([]);
-            setLoading(false);
-            return;
-        }
-        setLoading(true);
-        apiFetch(`/products/compare?ids=${ids.join(",")}`)
-            .then((data) => setProducts(data.products || []))
-            .catch(() => setProducts([]))
-            .finally(() => setLoading(false));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [ids.join(",")]);
+    const idsKey = ids.join(",");
+    const requestCompare = useCallback(
+        () => apiFetch(`/products/compare?ids=${idsKey}`).catch(() => ({ products: [] })),
+        [idsKey]
+    );
+    const { data, loading } = useAsyncData(idsKey ? requestCompare : null);
+    const products = idsKey ? data?.products || [] : [];
 
     if (loading) {
         return <div className="mt-8 h-80 animate-pulse rounded-2xl border bg-muted/60" />;

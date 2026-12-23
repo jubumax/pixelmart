@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Download, Eye, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -10,36 +10,27 @@ import Pagination from "@/components/common/Pagination";
 import Modal from "@/components/dashboard/Modal";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
 export default function BuyerPurchasesPage() {
-    const [orders, setOrders] = useState([]);
-    const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, limit: 10 });
     const [statusFilter, setStatusFilter] = useState("");
-    const [loading, setLoading] = useState(true);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [downloadingId, setDownloadingId] = useState(null);
 
-    const loadOrders = useCallback(async (page = 1, status = statusFilter) => {
-        setLoading(true);
-        try {
-            const qs = new URLSearchParams({ page: String(page), limit: "10" });
-            if (status) qs.set("status", status);
-            const data = await authFetch(`/orders/mine?${qs.toString()}`);
-            setOrders(data.orders || []);
-            setPagination(data.pagination || { page: 1, totalPages: 1, total: 0, limit: 10 });
-        } catch (err) {
-            toast.error(err.message || "Could not load purchases.");
-        } finally {
-            setLoading(false);
-        }
+    const requestOrders = useCallback((page = 1, status = statusFilter) => {
+        const qs = new URLSearchParams({ page: String(page), limit: "10" });
+        if (status) qs.set("status", status);
+        return authFetch(`/orders/mine?${qs.toString()}`);
     }, [statusFilter]);
 
-    useEffect(() => {
-        loadOrders(1, statusFilter);
-    }, [loadOrders, statusFilter]);
+    const { data, loading, reload: loadOrders } = useAsyncData(requestOrders, {
+        onError: (err) => toast.error(err.message || "Could not load purchases."),
+    });
+    const orders = data?.orders || [];
+    const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 10 };
 
     const handleDownload = async (productId) => {
         setDownloadingId(productId);

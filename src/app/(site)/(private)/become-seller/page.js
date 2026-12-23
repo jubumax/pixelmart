@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
     CheckCircle2,
@@ -144,25 +144,26 @@ function BecomeSellerInner() {
     });
     const [errors, setErrors] = useState({});
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        try {
-            const [catRes, appRes] = await Promise.all([
-                apiFetch("/categories"),
-                authFetch("/seller-applications/me"),
-            ]);
-            setCategories(catRes.categories || []);
-            setApplication(appRes.application || null);
-        } catch (error) {
-            toast.error(error.message || "Could not load application details.");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
+    const userId = user?.id;
     useEffect(() => {
-        if (user) loadData();
-    }, [user, loadData]);
+        if (!userId) return;
+        let ignore = false;
+        Promise.all([apiFetch("/categories"), authFetch("/seller-applications/me")])
+            .then(([catRes, appRes]) => {
+                if (ignore) return;
+                setCategories(catRes.categories || []);
+                setApplication(appRes.application || null);
+            })
+            .catch((error) => {
+                if (!ignore) toast.error(error.message || "Could not load application details.");
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [userId]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
