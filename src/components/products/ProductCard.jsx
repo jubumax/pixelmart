@@ -57,7 +57,7 @@ export default function ProductCard({ product }) {
                     {categoryName}
                 </p>
 
-                <h3 className="mt-2 line-clamp-1 font-heading text-lg font-semibold leading-snug">
+                <h3 className="mt-2 line-clamp-1 font-heading text-lg font-semibold leading-snug transition-colors duration-200 group-hover:text-primary">
                     {name}
                 </h3>
 
@@ -83,10 +83,10 @@ export default function ProductCard({ product }) {
                         )}
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-sm font-medium">
-                        View Details
-                        <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    </span>
+                    <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
                 </div>
             </div>
         </article>

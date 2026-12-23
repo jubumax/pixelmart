@@ -8,7 +8,7 @@ export default function CreatorCard({ creator }) {
     return (
         <li>
             <Link
-                href={`/sellers/${id}`}
+                href={`/creators/${id}`}
                 className="group flex h-full flex-col items-center rounded-2xl border bg-card p-6 text-center transition-all duration-300 ease-soft hover:-translate-y-1 hover:shadow-soft"
             >
                 <span className="rounded-full border-2 border-primary p-1 transition-transform duration-300 ease-soft group-hover:scale-105">

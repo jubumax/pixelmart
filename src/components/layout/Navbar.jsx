@@ -89,11 +89,18 @@ export default function Navbar() {
                     <Link
                         href="/cart"
                         aria-label={`Shopping cart (${cartCount} items)`}
-                        className="relative flex size-10 items-center justify-center rounded-lg border bg-card transition-colors hover:border-foreground/50"
+                        className="group relative flex size-10 items-center justify-center rounded-lg border bg-card transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:border-primary hover:shadow-soft"
                     >
-                        <ShoppingCart className="size-4" />
+                        {/* colour fill that wipes up from the bottom on hover */}
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-0 overflow-hidden rounded-[7px]"
+                        >
+                            <span className="block size-full translate-y-full bg-primary transition-transform duration-300 ease-soft group-hover:translate-y-0" />
+                        </span>
+                        <ShoppingCart className="relative size-4 transition-transform duration-300 ease-soft group-hover:-rotate-12 group-hover:scale-110" />
                         {cartCount > 0 && (
-                            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground tabular-nums">
+                            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground tabular-nums transition-all duration-300 group-hover:scale-110 group-hover:bg-foreground group-hover:text-background">
                                 {cartCount}
                             </span>
                         )}
@@ -103,12 +110,6 @@ export default function Navbar() {
                         <div className="h-9 w-40 animate-pulse rounded-lg bg-muted" />
                     ) : user ? (
                         <>
-                            <Link
-                                href={dashboardPath(user.role)}
-                                className={buttonVariants({ variant: "outline" })}
-                            >
-                                Dashboard
-                            </Link>
                             <UserMenu user={user} onLogout={handleLogout} />
                         </>
                     ) : (
@@ -127,11 +128,18 @@ export default function Navbar() {
                     <Link
                         href="/cart"
                         aria-label={`Shopping cart (${cartCount} items)`}
-                        className="relative flex size-10 items-center justify-center rounded-lg border bg-card"
+                        className="group relative flex size-10 items-center justify-center rounded-lg border bg-card transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:border-primary hover:shadow-soft"
                     >
-                        <ShoppingCart className="size-4" />
+                        {/* colour fill that wipes up from the bottom on hover */}
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-0 overflow-hidden rounded-[7px]"
+                        >
+                            <span className="block size-full translate-y-full bg-primary transition-transform duration-300 ease-soft group-hover:translate-y-0" />
+                        </span>
+                        <ShoppingCart className="relative size-4 transition-transform duration-300 ease-soft group-hover:-rotate-12 group-hover:scale-110" />
                         {cartCount > 0 && (
-                            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground tabular-nums">
+                            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground tabular-nums transition-all duration-300 group-hover:scale-110 group-hover:bg-foreground group-hover:text-background">
                                 {cartCount}
                             </span>
                         )}
