@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
     CheckCircle2,
@@ -22,7 +22,7 @@ import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 
-function ApplicationStatusCard({ application }) {
+function ApplicationStatusCard({ application, userName, onReapply }) {
     const status = application.status;
     const config = {
         pending: {
@@ -37,7 +37,7 @@ function ApplicationStatusCard({ application }) {
             icon: CheckCircle2,
             color: "text-success bg-success/15",
             label: "Approved",
-            title: "Welcome aboard, Creator!",
+            title: `Welcome aboard, ${userName || "Creator"}!`,
             description:
                 "Your seller application has been approved. Head over to your Seller Dashboard to start publishing digital products.",
         },
@@ -122,13 +122,20 @@ function ApplicationStatusCard({ application }) {
                 >
                     Explore Products
                 </Link>
+
+                {status === "rejected" && (
+                    <Button size="lg" onClick={onReapply}>
+                        Reapply
+                    </Button>
+                )}
             </div>
         </div>
     );
 }
 
 function BecomeSellerInner() {
-    const { user } = useAuth();
+    const [reapplying, setReapplying] = useState(false);
+    const { user, refetch } = useAuth();
     const [categories, setCategories] = useState([]);
     const [application, setApplication] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -148,6 +155,7 @@ function BecomeSellerInner() {
     useEffect(() => {
         if (!userId) return;
         let ignore = false;
+
         Promise.all([apiFetch("/categories"), authFetch("/seller-applications/me")])
             .then(([catRes, appRes]) => {
                 if (ignore) return;
@@ -164,6 +172,15 @@ function BecomeSellerInner() {
             ignore = true;
         };
     }, [userId]);
+
+    const refreshedRef = useRef(false);
+    useEffect(() => {
+        if (refreshedRef.current) return;
+        if (application?.status === "approved" && user && user.role !== ROLES.SELLER) {
+            refreshedRef.current = true;
+            refetch();
+        }
+    }, [application?.status, user, refetch]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -186,6 +203,7 @@ function BecomeSellerInner() {
                 body: payload,
             });
             setApplication(data.application);
+            setReapplying(false);
             toast.success("Seller application submitted! We will review it shortly.");
         } catch (error) {
             if (error.details?.errors) {
@@ -240,8 +258,23 @@ function BecomeSellerInner() {
         );
     }
 
-    if (application) {
-        return <ApplicationStatusCard application={application} />;
+    if (application && !reapplying) {
+        return (
+            <ApplicationStatusCard
+                application={application}
+                userName={user?.name?.split(" ")[0]}
+                onReapply={() => {
+                    setForm((f) => ({
+                        ...f,
+                        storeName: application.storeName || "",
+                        primaryCategory: application.primaryCategory || "",
+                        portfolioUrl: application.portfolioUrl || "",
+                        phone: application.phone || "",
+                    }));
+                    setReapplying(true);
+                }}
+            />
+        );
     }
 
     return (
@@ -373,7 +406,7 @@ function BecomeSellerInner() {
                     />
                     <span>
                         I confirm that all digital products I submit are my original work or properly licensed, and I agree to PixelMart’s{" "}
-                        <Link href="/terms" className="underline underline-offset-4">
+                        <Link href="/terms" className="underline underline-offset-4" target="_blank">
                             Terms & Conditions
                         </Link>
                         .

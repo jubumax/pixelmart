@@ -126,7 +126,7 @@ export default function SellerAddProductPage() {
 
         setUploadingAsset(true);
         try {
-            const signRes = await authFetch("/seller/uploads/sign", {
+            const signRes = await authFetch("/seller/uploads/product-file", {
                 method: "POST",
                 body: { fileName: file.name, size: file.size },
             });

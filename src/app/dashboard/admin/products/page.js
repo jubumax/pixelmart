@@ -21,6 +21,7 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
+import { Tip } from "@/components/ui/tooltip";
 
 export default function AdminProductsPage() {
     const { confirm, confirmDialog } = useConfirm();
@@ -154,89 +155,103 @@ export default function AdminProductsPage() {
                                         </td>
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-1">
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    aria-label="View product"
-                                                    onClick={() => setViewing(p)}
-                                                >
-                                                    <Eye className="size-3.5" />
-                                                </Button>
-                                                {p.status !== "approved" && (
+                                                <Tip label="View details">
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        aria-label="Approve product"
-                                                        className="text-success"
-                                                        disabled={busyId === p.id}
-                                                        onClick={() =>
-                                                            doAction(
-                                                                p.id,
-                                                                "/approve",
-                                                                "PATCH",
-                                                                undefined,
-                                                                "Product approved and published!"
-                                                            )
-                                                        }
+                                                        aria-label="View product"
+                                                        onClick={() => setViewing(p)}
                                                     >
-                                                        <CheckCircle2 className="size-3.5" />
+                                                        <Eye className="size-3.5" />
                                                     </Button>
+                                                </Tip>
+
+                                                {p.status === "pending" && (
+                                                    <Tip label="Approve">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            aria-label="Approve product"
+                                                            className="text-success"
+                                                            disabled={busyId === p.id}
+                                                            onClick={() =>
+                                                                doAction(
+                                                                    p.id,
+                                                                    "/approve",
+                                                                    "PATCH",
+                                                                    undefined,
+                                                                    "Product approved and published!"
+                                                                )
+                                                            }
+                                                        >
+                                                            <CheckCircle2 className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
                                                 )}
-                                                {p.status !== "rejected" && (
+
+                                                {(p.status === "pending" || p.status === "approved") && (
+                                                    <Tip label="Reject">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            aria-label="Reject product"
+                                                            className="text-warning"
+                                                            disabled={busyId === p.id}
+                                                            onClick={() => {
+                                                                setRejecting(p);
+                                                                setReason("");
+                                                            }}
+                                                        >
+                                                            <XCircle className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
+                                                )}
+
+                                                {p.status !== "archived" && (
+                                                    <Tip label="Archive (hide from store)">
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            aria-label="Archive product"
+                                                            disabled={busyId === p.id}
+                                                            onClick={() =>
+                                                                doAction(
+                                                                    p.id,
+                                                                    "/archive",
+                                                                    "PATCH",
+                                                                    undefined,
+                                                                    "Product archived."
+                                                                )
+                                                            }
+                                                        >
+                                                            <Archive className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
+                                                )}
+
+                                                <Tip label="Delete permanently">
                                                     <Button
                                                         size="sm"
                                                         variant="ghost"
-                                                        aria-label="Reject product"
-                                                        className="text-warning"
+                                                        aria-label="Delete product"
+                                                        className="text-destructive"
                                                         disabled={busyId === p.id}
-                                                        onClick={() => {
-                                                            setRejecting(p);
-                                                            setReason("");
+                                                        onClick={async () => {
+                                                            if (
+                                                                await confirm({
+                                                                    title: "Delete product?",
+                                                                    message: `Permanently delete "${p.name}"? This can't be undone.`,
+                                                                    confirmLabel: "Delete",
+                                                                    destructive: true,
+                                                                })
+                                                            ) {
+                                                                doAction(p.id, "", "DELETE", undefined, "Product deleted.");
+                                                            }
                                                         }}
                                                     >
-                                                        <XCircle className="size-3.5" />
+                                                        <Trash2 className="size-3.5" />
                                                     </Button>
-                                                )}
-                                                {p.status !== "archived" && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        aria-label="Archive product"
-                                                        disabled={busyId === p.id}
-                                                        onClick={() =>
-                                                            doAction(
-                                                                p.id,
-                                                                "/archive",
-                                                                "PATCH",
-                                                                undefined,
-                                                                "Product archived."
-                                                            )
-                                                        }
-                                                    >
-                                                        <Archive className="size-3.5" />
-                                                    </Button>
-                                                )}
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    aria-label="Delete product"
-                                                    className="text-destructive"
-                                                    disabled={busyId === p.id}
-                                                    onClick={async () => {
-                                                        if (
-                                                            await confirm({
-                                                                title: "Delete product?",
-                                                                message: `Permanently delete "${p.name}"? This can't be undone.`,
-                                                                confirmLabel: "Delete",
-                                                                destructive: true,
-                                                            })
-                                                        ) {
-                                                            doAction(p.id, "", "DELETE", undefined, "Product deleted.");
-                                                        }
-                                                    }}
-                                                >
-                                                    <Trash2 className="size-3.5" />
-                                                </Button>
+                                                </Tip>
                                             </div>
                                         </td>
                                     </tr>
