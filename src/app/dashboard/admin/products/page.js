@@ -166,8 +166,16 @@ export default function AdminProductsPage() {
                                                     </Button>
                                                 </Tip>
 
-                                                {p.status === "pending" && (
-                                                    <Tip label="Approve">
+                                                {p.status !== "approved" && (
+                                                    <Tip
+                                                        label={
+                                                            p.status === "archived"
+                                                                ? "Restore & publish"
+                                                                : p.status === "rejected"
+                                                                    ? "Approve anyway"
+                                                                    : "Approve"
+                                                        }
+                                                    >
                                                         <Button
                                                             size="sm"
                                                             variant="ghost"
@@ -180,7 +188,9 @@ export default function AdminProductsPage() {
                                                                     "/approve",
                                                                     "PATCH",
                                                                     undefined,
-                                                                    "Product approved and published!"
+                                                                    p.status === "archived"
+                                                                        ? "Product restored and published!"
+                                                                        : "Product approved and published!"
                                                                 )
                                                             }
                                                         >

@@ -10,6 +10,7 @@ import {
     Package,
     Pencil,
     PlusCircle,
+    RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
@@ -24,6 +25,7 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
+import { Tip } from "@/components/ui/tooltip";
 
 export default function SellerMyProductsPage() {
     const { confirm, confirmDialog } = useConfirm();
@@ -108,6 +110,18 @@ export default function SellerMyProductsPage() {
             await loadProducts(pagination.page, statusFilter);
         } catch (err) {
             toast.error(err.message || "Could not archive product.");
+        }
+    };
+
+    const handleRestore = async (product) => {
+        try {
+            await authFetch(`/seller/products/${product.id}/restore`, {
+                method: "PATCH",
+            });
+            toast.success("Product restored. It is back in Pending review.");
+            await loadProducts(pagination.page, statusFilter);
+        } catch (err) {
+            toast.error(err.message || "Could not restore product.");
         }
     };
 
@@ -224,35 +238,65 @@ export default function SellerMyProductsPage() {
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-1.5">
                                                 {p.status === "approved" && (
-                                                    <Link
-                                                        href={`/products/${p.id}`}
-                                                        aria-label="View live listing"
-                                                        className={buttonVariants({
-                                                            variant: "ghost",
-                                                            size: "sm",
-                                                        })}
-                                                    >
-                                                        <ExternalLink className="size-3.5" />
-                                                    </Link>
+                                                    <Tip label="View live listing">
+                                                        <Link
+                                                            href={`/products/${p.id}`}
+                                                            aria-label="View live listing"
+                                                            className={buttonVariants({
+                                                                variant: "ghost",
+                                                                size: "sm",
+                                                            })}
+                                                        >
+                                                            <ExternalLink className="size-3.5" />
+                                                        </Link>
+                                                    </Tip>
                                                 )}
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    aria-label="Edit product"
-                                                    onClick={() => openEdit(p)}
-                                                >
-                                                    <Pencil className="size-3.5" />
-                                                </Button>
+
                                                 {p.status !== "archived" && (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        aria-label="Archive product"
-                                                        className="text-destructive hover:text-destructive"
-                                                        onClick={() => handleArchive(p)}
-                                                    >
-                                                        <Archive className="size-3.5" />
-                                                    </Button>
+                                                    <Tip label="Edit product">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            aria-label="Edit product"
+                                                            onClick={() => openEdit(p)}
+                                                        >
+                                                            <Pencil className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
+                                                )}
+
+                                                {p.status !== "archived" && (
+                                                    <Tip label="Archive (hide from store)">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            aria-label="Archive product"
+                                                            className="text-destructive hover:text-destructive"
+                                                            onClick={() => handleArchive(p)}
+                                                        >
+                                                            <Archive className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
+                                                )}
+
+                                                {p.status === "archived" && p.archivedBy !== "admin" && (
+                                                    <Tip label="Restore (needs re-approval)">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            aria-label="Restore product"
+                                                            className="text-success hover:text-success"
+                                                            onClick={() => handleRestore(p)}
+                                                        >
+                                                            <RotateCcw className="size-3.5" />
+                                                        </Button>
+                                                    </Tip>
+                                                )}
+
+                                                {p.status === "archived" && p.archivedBy === "admin" && (
+                                                    <span className="px-2 text-xs text-muted-foreground">
+                                                        Archived by admin
+                                                    </span>
                                                 )}
                                             </div>
                                         </td>
