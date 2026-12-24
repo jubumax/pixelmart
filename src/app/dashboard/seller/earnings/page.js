@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback } from "react";
 import { DollarSign, Percent, ShoppingBag, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -20,18 +21,7 @@ export default function SellerEarningsPage() {
         onError: (err) => toast.error(err.message || "Could not load earnings."),
     });
 
-    if (loading) {
-        return (
-            <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-2xl border bg-muted/60" />
-                    ))}
-                </div>
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
-            </div>
-        );
-    }
+    if (loading) return <Loader />;
 
     const summary = data?.summary || {};
     const history = data?.history || [];

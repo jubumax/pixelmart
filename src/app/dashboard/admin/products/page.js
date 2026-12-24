@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import {
     Archive,
@@ -100,7 +101,7 @@ export default function AdminProductsPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : products.length === 0 ? (
                 <EmptyState
                     icon={Package}

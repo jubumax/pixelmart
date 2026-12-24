@@ -15,6 +15,8 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { Select } from "@/components/ui/select";
+import { Tip } from "@/components/ui/tooltip";
+import Loader from "@/components/common/Loader";
 
 export default function AdminUsersPage() {
     const { confirm, confirmDialog } = useConfirm();
@@ -108,7 +110,7 @@ export default function AdminUsersPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : users.length === 0 ? (
                 <EmptyState
                     icon={Users}
@@ -158,13 +160,15 @@ export default function AdminUsersPage() {
                                         </td>
                                         <td className="px-5 py-4">
                                             <div className="flex justify-end gap-1.5">
-                                                <Button
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() => setSelected(u)}
-                                                >
-                                                    <Eye className="size-3.5" />
-                                                </Button>
+                                                <Tip label="View details">
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() => setSelected(u)}
+                                                    >
+                                                        <Eye className="size-3.5" />
+                                                    </Button>
+                                                </Tip>
                                                 <Button
                                                     size="sm"
                                                     variant={u.status === "blocked" ? "outline" : "ghost"}

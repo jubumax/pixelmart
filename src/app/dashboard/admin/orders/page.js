@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import { Eye, Search, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
@@ -67,7 +68,7 @@ export default function AdminOrdersPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : orders.length === 0 ? (
                 <EmptyState
                     icon={ShoppingBag}

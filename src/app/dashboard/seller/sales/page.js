@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
@@ -31,7 +32,7 @@ export default function SellerSalesPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : sales.length === 0 ? (
                 <EmptyState
                     icon={TrendingUp}

@@ -1,12 +1,13 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { getPageName } from "@/lib/pageName";
 
-const tiles = ["bg-foreground", "bg-primary", "bg-secondary", "bg-muted-foreground/40"];
+export default function Loader({ name, label, fullScreen = false, className }) {
+    const pathname = usePathname();
+    const pageName = name ?? getPageName(pathname);
 
-export default function Loader({
-    label = "Loading",
-    fullScreen = false,
-    className,
-}) {
     return (
         <div
             role="status"
@@ -17,20 +18,35 @@ export default function Loader({
                 className
             )}
         >
-            <div className="grid grid-cols-2 gap-1.5" aria-hidden="true">
-                {tiles.map((color, i) => (
-                    <span
-                        key={color}
-                        className={cn(
-                            "size-4 animate-pulse rounded-[5px] motion-reduce:animate-none",
-                            color
-                        )}
-                        style={{ animationDelay: `${i * 150}ms` }}
-                    />
-                ))}
-            </div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                {label}
+            {/* PixelMart logo mark, spinning */}
+            <svg
+                width="48"
+                height="48"
+                viewBox="0 0 28 28"
+                aria-hidden="true"
+                className="motion-safe:animate-spin motion-reduce:animate-pulse [animation-duration:1.4s]"
+            >
+                <rect x="2" y="2" width="11" height="11" rx="3" className="fill-foreground" />
+                <rect x="15" y="2" width="11" height="11" rx="3" className="fill-primary" />
+                <rect x="2" y="15" width="11" height="11" rx="3" className="fill-secondary" />
+                <rect
+                    x="16"
+                    y="16"
+                    width="9"
+                    height="9"
+                    rx="2.5"
+                    strokeWidth="2"
+                    className="fill-none stroke-foreground"
+                />
+            </svg>
+
+            <p className="text-sm text-muted-foreground">
+                {label ?? (
+                    <>
+                        <span className="font-medium text-foreground">{pageName}</span> is
+                        loading…
+                    </>
+                )}
             </p>
         </div>
     );

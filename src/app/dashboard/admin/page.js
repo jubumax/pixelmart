@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -51,18 +52,7 @@ export default function AdminOverviewPage() {
             .finally(() => setLoading(false));
     }, []);
 
-    if (loading) {
-        return (
-            <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-2xl border bg-muted/60" />
-                    ))}
-                </div>
-                <div className="h-80 animate-pulse rounded-2xl border bg-muted/60" />
-            </div>
-        );
-    }
+    if (loading) return <Loader />;
 
     const s = data?.stats || {};
 
@@ -79,7 +69,12 @@ export default function AdminOverviewPage() {
                 <div className="flex flex-wrap gap-2">
                     <Link
                         href="/dashboard/admin/products"
-                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                        className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                            className:
+                                "border-primary hover:border-primary hover:bg-primary/10",
+                        })}
                     >
                         Pending Products ({s.pendingApprovals ?? 0})
                     </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import Link from "next/link";
 import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import EmptyState from "@/components/common/EmptyState";
@@ -14,7 +15,7 @@ export default function BuyerWishlistPage() {
     const { addItem } = useCart();
 
     if (loading) {
-        return <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />;
+        return <Loader />;
     }
 
     if (products.length === 0) {

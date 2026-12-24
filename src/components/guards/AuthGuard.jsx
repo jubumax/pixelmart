@@ -36,6 +36,6 @@ export default function AuthGuard({ roles, children }) {
         if (forbidden) router.replace("/unauthorized");
     }, [isPending, user, isBlocked, forbidden, router, logout]);
 
-    if (!allowed) return <Loader label="Checking access" />;
+    if (!allowed) return <Loader />;
     return children;
 }

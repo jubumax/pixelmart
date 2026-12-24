@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useState } from "react";
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
 import Container from "@/components/common/Container";
@@ -122,16 +123,7 @@ export default function AiAssistantPage() {
                     </div>
                 )}
 
-                {loading && (
-                    <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {[1, 2, 3, 4].map((i) => (
-                            <div
-                                key={i}
-                                className="h-80 animate-pulse rounded-2xl border bg-muted/60"
-                            />
-                        ))}
-                    </div>
-                )}
+                {loading && <Loader className="mt-8 min-h-64" />}
 
                 {!loading && result && (
                     <div className="mt-12">

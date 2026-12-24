@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import { CheckCircle2, ExternalLink, Store, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -92,7 +93,7 @@ export default function AdminSellerApplicationsPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : applications.length === 0 ? (
                 <EmptyState
                     icon={Store}

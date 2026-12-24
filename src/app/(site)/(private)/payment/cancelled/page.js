@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -58,9 +59,7 @@ export default function PaymentCancelledPage() {
         <section className="py-16 md:py-24">
             <Container>
                 <Suspense
-                    fallback={
-                        <div className="mx-auto h-64 max-w-lg animate-pulse rounded-2xl border bg-muted/60" />
-                    }
+                    fallback={<Loader />}
                 >
                     <CancelledContent />
                 </Suspense>

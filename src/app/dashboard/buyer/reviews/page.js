@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Loader2, MessageSquare, Pencil, Star, Trash2 } from "lucide-react";
@@ -91,7 +92,7 @@ export default function BuyerReviewsPage() {
     };
 
     if (loading) {
-        return <div className="h-72 animate-pulse rounded-2xl border bg-muted/60" />;
+        return <Loader />;
     }
 
     return (

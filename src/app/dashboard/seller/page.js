@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -40,18 +41,7 @@ export default function SellerOverviewPage() {
             .finally(() => setLoading(false));
     }, []);
 
-    if (loading) {
-        return (
-            <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="h-28 animate-pulse rounded-2xl border bg-muted/60" />
-                    ))}
-                </div>
-                <div className="h-80 animate-pulse rounded-2xl border bg-muted/60" />
-            </div>
-        );
-    }
+    if (loading) return <Loader />;
 
     const s = data?.stats || {};
 
@@ -88,7 +78,7 @@ export default function SellerOverviewPage() {
                     tone="success"
                 />
                 <StatCard
-                    label="Pending Review"
+                    label="Pending"
                     value={s.pendingProducts ?? 0}
                     hint="Awaiting admin approval"
                     icon={Clock}

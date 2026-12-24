@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useEffect, useState } from "react";
 import { MessageSquare, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -78,7 +79,7 @@ export default function SellerReviewsPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : reviews.length === 0 ? (
                 <EmptyState
                     icon={MessageSquare}

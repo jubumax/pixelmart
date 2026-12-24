@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShoppingCart, Trash2 } from "lucide-react";
@@ -50,7 +51,7 @@ export default function CartPage() {
                 </div>
 
                 {!hydrated ? (
-                    <div className="mt-8 h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                    <Loader />
                 ) : items.length === 0 ? (
                     <div className="mt-10">
                         <EmptyState

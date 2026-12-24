@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useEffect, useState } from "react";
 import { Loader2, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -90,7 +91,7 @@ export default function ProfileEditor({ extraHeader = null }) {
     };
 
     if (loading) {
-        return <div className="h-96 animate-pulse rounded-2xl border bg-muted/60" />;
+        return <Loader />;
     }
 
     return (

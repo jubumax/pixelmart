@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { Suspense, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -34,7 +35,7 @@ function CompareContent() {
     const products = idsKey ? data?.products || [] : [];
 
     if (loading) {
-        return <div className="mt-8 h-80 animate-pulse rounded-2xl border bg-muted/60" />;
+        return <Loader />;
     }
 
     if (products.length === 0) {
@@ -206,7 +207,7 @@ export default function ComparePage() {
 
                 <Suspense
                     fallback={
-                        <div className="mt-8 h-80 animate-pulse rounded-2xl border bg-muted/60" />
+                        <Loader />
                     }
                 >
                     <CompareContent />

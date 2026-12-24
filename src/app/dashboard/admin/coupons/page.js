@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import { Loader2, PlusCircle, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -218,7 +219,7 @@ export default function AdminCouponsPage() {
             </form>
 
             {loading ? (
-                <div className="h-52 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : coupons.length === 0 ? (
                 <EmptyState
                     icon={Tag}

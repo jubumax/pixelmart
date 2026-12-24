@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -125,14 +126,7 @@ function CheckoutContent() {
         }
     };
 
-    if (loading) {
-        return (
-            <div className="mt-8 grid gap-8 lg:grid-cols-12">
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60 lg:col-span-7" />
-                <div className="h-72 animate-pulse rounded-2xl border bg-muted/60 lg:col-span-5" />
-            </div>
-        );
-    }
+    if (loading) return <Loader />;
 
     if (productIds.length === 0) {
         return (
@@ -331,7 +325,7 @@ export default function CheckoutPage() {
 
                     <Suspense
                         fallback={
-                            <div className="mt-8 h-72 animate-pulse rounded-2xl border bg-muted/60" />
+                            <Loader />
                         }
                     >
                         <CheckoutContent />

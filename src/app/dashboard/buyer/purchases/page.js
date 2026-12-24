@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Download, Eye, Loader2, ShoppingBag } from "lucide-react";
@@ -71,7 +72,7 @@ export default function BuyerPurchasesPage() {
             </div>
 
             {loading ? (
-                <div className="h-64 animate-pulse rounded-2xl border bg-muted/60" />
+                <Loader />
             ) : orders.length === 0 ? (
                 <EmptyState
                     icon={ShoppingBag}

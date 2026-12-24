@@ -1,5 +1,6 @@
 "use client";
 
+import Loader from "@/components/common/Loader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -47,7 +48,7 @@ function ApplicationStatusCard({ application, userName, onReapply }) {
             label: "Rejected",
             title: "Application was not approved",
             description:
-                application.rejectionReason ||
+                `Rejection reason : ${application.rejectionReason}` ||
                 "Your application did not meet our current creator guidelines.",
         },
     }[status];
@@ -216,7 +217,7 @@ function BecomeSellerInner() {
     };
 
     if (loading) {
-        return <div className="mt-8 h-80 animate-pulse rounded-2xl border bg-muted/60" />;
+        return <Loader />;
     }
 
     if (user?.role === ROLES.SELLER) {
