@@ -266,6 +266,11 @@ export default function AdminCouponsPage() {
                                             <Button
                                                 size="sm"
                                                 variant="outline"
+                                                className={
+                                                    c.active
+                                                        ? "border-destructive/30 text-destructive hover:bg-destructive/20 hover:text-destructive"
+                                                        : "border-success/30 text-success hover:bg-success/20 hover:text-success"
+                                                }
                                                 onClick={() => handleToggle(c)}
                                             >
                                                 {c.active ? "Pause" : "Activate"}

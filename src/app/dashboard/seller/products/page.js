@@ -118,6 +118,13 @@ export default function SellerMyProductsPage() {
     };
 
     const handleRestore = async (product) => {
+        const ok = await confirm({
+            title: "Restore product?",
+            message: `"${product.name}" will go back to Pending review and needs admin approval before it is visible in the store again.`,
+            confirmLabel: "Restore",
+        });
+        if (!ok) return;
+
         try {
             await authFetch(`/seller/products/${product.id}/restore`, {
                 method: "PATCH",

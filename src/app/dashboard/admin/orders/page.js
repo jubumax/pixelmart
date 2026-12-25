@@ -216,10 +216,57 @@ export default function AdminOrdersPage() {
                         </dl>
 
                         <div className="flex justify-between border-t border-dashed pt-3 text-base font-semibold">
-                            <span>Total</span>
-                            <span className="font-heading text-xl tabular-nums">
-                                {formatPrice(selected.total)}
-                            </span>
+                            {(() => {
+                                const couponAmount = selected.coupon?.discountAmount ?? 0;
+                                const otherDiscount = Math.max(
+                                    (selected.discount ?? 0) - couponAmount,
+                                    0
+                                );
+                                return (
+                                    <div className="space-y-2 border-t border-dashed pt-3 text-sm">
+                                        {selected.discount > 0 && (
+                                            <div className="flex justify-between text-muted-foreground">
+                                                <span>Subtotal</span>
+                                                <span className="tabular-nums">
+                                                    {formatPrice(selected.subtotal)}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {otherDiscount > 0.005 && (
+                                            <div className="flex justify-between text-muted-foreground">
+                                                <span>Product discounts</span>
+                                                <span className="tabular-nums text-success">
+                                                    −{formatPrice(otherDiscount)}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {selected.coupon && (
+                                            <div className="flex justify-between text-muted-foreground">
+                                                <span>
+                                                    Coupon{" "}
+                                                    <span className="font-mono font-medium text-foreground">
+                                                        {selected.coupon.code}
+                                                    </span>{" "}
+                                                    (
+                                                    {selected.coupon.discountType === "percent"
+                                                        ? `${selected.coupon.discountValue}% off`
+                                                        : `${formatPrice(selected.coupon.discountValue)} off`}
+                                                    )
+                                                </span>
+                                                <span className="tabular-nums text-success">
+                                                    −{formatPrice(couponAmount)}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between text-base font-semibold">
+                                            <span>Total</span>
+                                            <span className="font-heading text-xl tabular-nums">
+                                                {formatPrice(selected.total)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                         </div>
                     </div>
                 )}

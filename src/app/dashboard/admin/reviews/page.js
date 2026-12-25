@@ -14,6 +14,7 @@ import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { Tip } from "@/components/ui/tooltip";
 
 export default function AdminReviewsPage() {
     const [search, setSearch] = useState("");
@@ -138,9 +139,11 @@ export default function AdminReviewsPage() {
                                             </div>
                                         </td>
                                         <td className="max-w-xs px-5 py-4 text-foreground/85">
-                                            <p className="line-clamp-2 cursor-help" title={r.comment}>
-                                                {r.comment}
-                                            </p>
+                                            <Tip label={r.comment} wide className="block">
+                                                <p className="line-clamp-2 cursor-help">
+                                                    {r.comment}
+                                                </p>
+                                            </Tip>
                                         </td>
                                         <td className="px-5 py-4 text-muted-foreground">
                                             {formatDate(r.createdAt)}
