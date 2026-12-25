@@ -6,6 +6,7 @@ import {
     Archive,
     CheckCircle2,
     Eye,
+    Loader2,
     Package,
     Trash2,
     XCircle,
@@ -20,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate, formatFileSize, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 import { Tip } from "@/components/ui/tooltip";
 
@@ -29,6 +30,21 @@ export default function AdminProductsPage() {
     const [statusFilter, setStatusFilter] = useState("");
 
     const [viewing, setViewing] = useState(null);
+    const [viewLoading, setViewLoading] = useState(false);
+
+    const openView = async (p) => {
+        setViewing(p);
+        setViewLoading(true);
+        try {
+            const res = await authFetch(`/admin/products/${p.id}`);
+            setViewing(res.product);
+        } catch (err) {
+            toast.error(err.message || "Could not load product details.");
+            setViewing(null);
+        } finally {
+            setViewLoading(false);
+        }
+    };
     const [rejecting, setRejecting] = useState(null);
     const [reason, setReason] = useState("");
     const [busyId, setBusyId] = useState(null);
@@ -56,6 +72,43 @@ export default function AdminProductsPage() {
         } finally {
             setBusyId(null);
         }
+    };
+
+    const handleApprove = async (p) => {
+        const archived = p.status === "archived";
+        const rejected = p.status === "rejected";
+        const ok = await confirm({
+            title: archived
+                ? "Restore & publish?"
+                : rejected
+                    ? "Approve rejected product?"
+                    : "Approve product?",
+            message: archived
+                ? `"${p.name}" is archived. Restoring it will publish it to the store again.`
+                : rejected
+                    ? `"${p.name}" was rejected earlier. Approving it will publish it to the store.`
+                    : `Approve "${p.name}"? It will go live on the store immediately.`,
+            confirmLabel: archived ? "Restore & publish" : "Approve",
+        });
+        if (!ok) return;
+        doAction(
+            p.id,
+            "/approve",
+            "PATCH",
+            undefined,
+            archived ? "Product restored and published!" : "Product approved and published!"
+        );
+    };
+
+    const handleArchive = async (p) => {
+        const ok = await confirm({
+            title: "Archive product?",
+            message: `"${p.name}" will be hidden from the store. You can restore it later.`,
+            confirmLabel: "Archive",
+            destructive: true,
+        });
+        if (!ok) return;
+        doAction(p.id, "/archive", "PATCH", undefined, "Product archived.");
     };
 
     const handleRejectSubmit = async (e) => {
@@ -140,7 +193,7 @@ export default function AdminProductsPage() {
                                             </div>
                                         </td>
                                         <td className="px-5 py-4 text-muted-foreground">
-                                            {p.sellerName}
+                                            {p.seller?.name || "—"}
                                         </td>
                                         <td className="px-5 py-4 text-muted-foreground">
                                             {p.categoryName || p.category}
@@ -161,7 +214,7 @@ export default function AdminProductsPage() {
                                                         size="sm"
                                                         variant="ghost"
                                                         aria-label="View product"
-                                                        onClick={() => setViewing(p)}
+                                                        onClick={() => openView(p)}
                                                     >
                                                         <Eye className="size-3.5" />
                                                     </Button>
@@ -183,17 +236,7 @@ export default function AdminProductsPage() {
                                                             aria-label="Approve product"
                                                             className="text-success"
                                                             disabled={busyId === p.id}
-                                                            onClick={() =>
-                                                                doAction(
-                                                                    p.id,
-                                                                    "/approve",
-                                                                    "PATCH",
-                                                                    undefined,
-                                                                    p.status === "archived"
-                                                                        ? "Product restored and published!"
-                                                                        : "Product approved and published!"
-                                                                )
-                                                            }
+                                                            onClick={() => handleApprove(p)}
                                                         >
                                                             <CheckCircle2 className="size-3.5" />
                                                         </Button>
@@ -225,15 +268,7 @@ export default function AdminProductsPage() {
                                                             variant="ghost"
                                                             aria-label="Archive product"
                                                             disabled={busyId === p.id}
-                                                            onClick={() =>
-                                                                doAction(
-                                                                    p.id,
-                                                                    "/archive",
-                                                                    "PATCH",
-                                                                    undefined,
-                                                                    "Product archived."
-                                                                )
-                                                            }
+                                                            onClick={() => handleArchive(p)}
                                                         >
                                                             <Archive className="size-3.5" />
                                                         </Button>
@@ -285,9 +320,13 @@ export default function AdminProductsPage() {
                 open={Boolean(viewing)}
                 onClose={() => setViewing(null)}
                 title={viewing?.name || "Product Details"}
-                maxWidth="max-w-xl"
+                maxWidth="max-w-2xl"
             >
-                {viewing && (
+                {viewLoading || !viewing ? (
+                    <div className="flex justify-center py-10">
+                        <Loader2 className="size-6 animate-spin text-muted-foreground" />
+                    </div>
+                ) : (
                     <div className="space-y-4 text-sm">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -295,14 +334,63 @@ export default function AdminProductsPage() {
                             alt={viewing.name}
                             className="aspect-[16/10] w-full rounded-xl bg-muted object-cover"
                         />
+
                         <div className="flex flex-wrap items-center gap-2">
                             <StatusBadge status={viewing.status} />
                             <FileStamp type={viewing.fileType} />
-                            <span className="text-muted-foreground">
-                                by {viewing.sellerName}
-                            </span>
                         </div>
-                        <p className="text-foreground/85">{viewing.shortDescription}</p>
+
+                        <div className="rounded-xl border bg-muted/40 p-4">
+                            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                                Uploaded by
+                            </p>
+                            <p className="mt-1 font-medium">{viewing.seller?.name || "—"}</p>
+                            <p className="text-muted-foreground">{viewing.seller?.email || "—"}</p>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Category</dt>
+                                <dd className="mt-1">{viewing.categoryName || viewing.category}</dd>
+                            </div>
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Price</dt>
+                                <dd className="mt-1">{formatPrice(viewing.finalPrice ?? viewing.price)}</dd>
+                            </div>
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">File</dt>
+                                <dd className="mt-1">{viewing.fileType}{viewing.fileSize ? ` · ${formatFileSize(viewing.fileSize)}` : ""}</dd>
+                            </div>
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Submitted</dt>
+                                <dd className="mt-1">{formatDate(viewing.createdAt)}</dd>
+                            </div>
+                        </dl>
+
+                        <p className="font-medium">{viewing.shortDescription}</p>
+                        <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
+                            {viewing.description}
+                        </p>
+
+                        {viewing.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                                {viewing.tags.map((tag) => (
+                                    <span key={tag} className="rounded-full border bg-card px-2.5 py-0.5 text-xs">
+                                        #{tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+
+                        {viewing.previewImages?.length > 0 && (
+                            <div className="grid grid-cols-3 gap-2">
+                                {viewing.previewImages.map((src) => (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img key={src} src={src} alt="Preview" className="aspect-4/3 w-full rounded-lg bg-muted object-cover" />
+                                ))}
+                            </div>
+                        )}
+
                         {viewing.rejectionReason && (
                             <p className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">
                                 Rejection reason: {viewing.rejectionReason}

@@ -33,11 +33,19 @@ export default function AdminUsersPage() {
         return authFetch(`/admin/users?${qs.toString()}`);
     }, [search, roleFilter, statusFilter]);
 
-    const { data, loading, reload: loadUsers } = useAsyncData(requestUsers, {
+    const { data, loading, reload: loadUsers, setData } = useAsyncData(requestUsers, {
         onError: (err) => toast.error(err.message || "Could not load users."),
     });
     const users = data?.users || [];
     const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
+
+    const patchUser = (userId, changes) => {
+        if (!data) return;
+        setData({
+            ...data,
+            users: users.map((u) => (u.id === userId ? { ...u, ...changes } : u)),
+        });
+    };
 
     const handleRoleChange = async (userId, nextRole) => {
         try {
@@ -45,14 +53,16 @@ export default function AdminUsersPage() {
                 method: "PATCH",
                 body: { role: nextRole },
             });
+            patchUser(userId, { role: nextRole });
             toast.success(res.message || "Role updated.");
-            await loadUsers(pagination.page);
         } catch (err) {
             toast.error(err.message || "Could not change role.");
         }
     };
 
     const handleToggleBlock = async (user) => {
+        const isBlocked = user.status === "blocked";
+
         if (
             !isBlocked &&
             !(await confirm({
@@ -63,6 +73,17 @@ export default function AdminUsersPage() {
             }))
         ) {
             return;
+        }
+
+        try {
+            const res = await authFetch(
+                `/admin/users/${user.id}/${isBlocked ? "unblock" : "block"}`,
+                { method: "PATCH", body: isBlocked ? {} : { reason: "Blocked by admin" } }
+            );
+            patchUser(user.id, { status: isBlocked ? "active" : "blocked" });
+            toast.success(res.message || "User status updated.");
+        } catch (err) {
+            toast.error(err.message || "Could not update user status.");
         }
     };
 

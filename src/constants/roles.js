@@ -5,3 +5,6 @@ export const ROLES = {
 };
 
 export const dashboardPath = (role) => `/dashboard/${role ?? ROLES.BUYER}`;
+
+export const profilePath = (role) =>
+    role === ROLES.ADMIN ? "/profile" : `/dashboard/${role ?? ROLES.BUYER}/profile`;

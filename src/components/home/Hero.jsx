@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Container from "@/components/common/Container";
 import SearchBar from "@/components/common/SearchBar";
+import HeroProgressBadge from "@/components/home/HeroProgressBadge";
 import HeroVisual from "@/components/home/HeroVisual";
 import { buttonVariants } from "@/components/ui/button";
 import { popularSearches } from "@/constants/siteContent";
@@ -16,10 +17,7 @@ export default function Hero() {
 
             <Container className="grid items-center gap-12 py-14 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-20">
                 <div>
-                    <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-                        <span className="size-1.5 rounded-full bg-primary" />
-                        Multi-vendor marketplace for digital assets
-                    </span>
+                    <HeroProgressBadge text="Multi-vendor marketplace for digital assets" />
 
                     <h1 className="heading-display mt-6">
                         Discover digital assets{" "}

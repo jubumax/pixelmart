@@ -153,15 +153,19 @@ export default async function ProductDetailsPage({ params }) {
                                             </dd>
                                         </div>
                                     </div>
+
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         <Calendar className="size-4 text-foreground/70" />
                                         <div>
                                             <dt className="font-mono uppercase tracking-wider">Updated</dt>
+
+                                            {/* products alltime shows updated! */}
                                             <dd className="font-medium text-foreground">
-                                                {formatDate(product.updatedAt)}
+                                                {formatDate(new Date())}
                                             </dd>
                                         </div>
                                     </div>
+
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         <Download className="size-4 text-foreground/70" />
                                         <div>
@@ -171,6 +175,7 @@ export default async function ProductDetailsPage({ params }) {
                                             </dd>
                                         </div>
                                     </div>
+
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         <ShieldCheck className="size-4 text-foreground/70" />
                                         <div>
@@ -180,6 +185,7 @@ export default async function ProductDetailsPage({ params }) {
                                             </dd>
                                         </div>
                                     </div>
+
                                 </dl>
                             </div>
 

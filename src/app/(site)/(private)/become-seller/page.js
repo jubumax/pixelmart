@@ -82,7 +82,7 @@ function ApplicationStatusCard({ application, userName, onReapply }) {
                     <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                         Primary Category
                     </dt>
-                    <dd className="mt-1 font-medium">{application.primaryCategory}</dd>
+                    <dd className="mt-1 font-medium">{application.primaryCategoryName || application.primaryCategory}</dd>
                 </div>
                 <div>
                     <dt className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">

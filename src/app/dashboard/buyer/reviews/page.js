@@ -9,12 +9,13 @@ import EmptyState from "@/components/common/EmptyState";
 import Modal from "@/components/dashboard/Modal";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function BuyerReviewsPage() {
-
+    const { confirm, confirmDialog } = useConfirm();
     const [modalOpen, setModalOpen] = useState(false);
     const [activeProduct, setActiveProduct] = useState(null);
     const [editingReview, setEditingReview] = useState(null);
@@ -82,6 +83,13 @@ export default function BuyerReviewsPage() {
     };
 
     const handleDelete = async (id) => {
+        const ok = await confirm({
+            title: "Delete review?",
+            message: "Your review will be permanently removed and cannot be restored.",
+            confirmLabel: "Delete review",
+            destructive: true,
+        });
+        if (!ok) return;
         try {
             await authFetch(`/reviews/${id}`, { method: "DELETE" });
             toast.success("Review deleted.");
@@ -97,6 +105,7 @@ export default function BuyerReviewsPage() {
 
     return (
         <div className="space-y-8">
+            {confirmDialog}
             {eligible.length > 0 && (
                 <section className="rounded-2xl border bg-card p-6">
                     <h2 className="font-heading text-lg font-semibold">

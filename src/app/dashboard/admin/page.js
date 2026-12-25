@@ -73,7 +73,7 @@ export default function AdminOverviewPage() {
                             variant: "outline",
                             size: "sm",
                             className:
-                                "border-primary hover:border-primary hover:bg-primary/10",
+                                "border-primary! bg-primary/10! hover:bg-primary/20!",
                         })}
                     >
                         Pending Products ({s.pendingApprovals ?? 0})

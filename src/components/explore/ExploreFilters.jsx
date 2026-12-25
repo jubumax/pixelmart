@@ -41,6 +41,13 @@ export default function ExploreFilters({ params, categories = [] }) {
 
     const activeCount = FILTER_KEYS.filter((key) => params[key]).length;
     const set = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
+    const selectedTypes = values.fileType ? values.fileType.split(",") : [];
+    const toggleType = (type) => {
+        const next = selectedTypes.includes(type)
+            ? selectedTypes.filter((t) => t !== type)
+            : [...selectedTypes, type];
+        set("fileType", next.join(","));
+    };
 
     const handleApply = (e) => {
         e.preventDefault();
@@ -182,14 +189,14 @@ export default function ExploreFilters({ params, categories = [] }) {
                 <Group legend="File type">
                     <div className="flex flex-wrap gap-2">
                         {FILE_TYPES.map((type) => {
-                            const selected = values.fileType === type;
+                            const selected = selectedTypes.includes(type);
 
                             return (
                                 <button
                                     key={type}
                                     type="button"
                                     aria-pressed={selected}
-                                    onClick={() => set("fileType", selected ? "" : type)}
+                                    onClick={() => toggleType(type)}
                                     className={cn(
                                         "rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tracking-wider transition-colors",
                                         selected

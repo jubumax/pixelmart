@@ -9,10 +9,24 @@ import { useCart } from "@/components/providers/CartProvider";
 import { useWishlist } from "@/components/providers/WishlistProvider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export default function BuyerWishlistPage() {
     const { products, loading, toggleWishlist } = useWishlist();
     const { addItem } = useCart();
+
+    const { confirm, confirmDialog } = useConfirm();
+
+    const handleRemove = async (product) => {
+        const ok = await confirm({
+            title: "Remove from wishlist?",
+            message: `"${product.name}" will be removed from your wishlist.`,
+            confirmLabel: "Remove",
+            destructive: true,
+        });
+        if (!ok) return;
+        toggleWishlist(product.id, product.name);
+    };
 
     if (loading) {
         return <Loader />;
@@ -35,6 +49,9 @@ export default function BuyerWishlistPage() {
 
     return (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+
+            {confirmDialog}
+
             {products.map((product) => (
                 <article
                     key={product.id}
@@ -80,7 +97,7 @@ export default function BuyerWishlistPage() {
                                 size="sm"
                                 variant="outline"
                                 aria-label={`Remove ${product.name}`}
-                                onClick={() => toggleWishlist(product.id, product.name)}
+                                onClick={() => handleRemove(product)}
                             >
                                 <Trash2 className="size-3.5 text-destructive" />
                             </Button>

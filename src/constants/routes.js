@@ -1,1 +1,1 @@
-export const AFTER_LOGIN_DEFAULT = "/";
+export const AFTER_LOGIN_DEFAULT = "/dashboard";

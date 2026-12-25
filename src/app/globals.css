@@ -117,3 +117,25 @@
     padding-block: 6rem;
   }
 }
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 28%, transparent) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  .thin-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .thin-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+  .thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 8px;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground) 28%, transparent);
+  }
+}

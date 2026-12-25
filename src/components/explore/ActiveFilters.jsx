@@ -41,7 +41,7 @@ export default function ActiveFilters({ params, categories = [] }) {
     if (params.fileType) {
         chips.push({
             key: "fileType",
-            label: params.fileType.toUpperCase(),
+            label: params.fileType.toUpperCase().split(",").join(", "),
             remove: { fileType: "" },
         });
     }

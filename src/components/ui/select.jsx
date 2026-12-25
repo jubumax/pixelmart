@@ -256,7 +256,7 @@ export function Select({
                             maxHeight: MENU_MAX_H,
                         }}
                         className={cn(
-                            "z-[60] w-max max-w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-8px_rgba(27,26,23,0.22)] animate-in fade-in-0 zoom-in-95 duration-150",
+                            "thin-scroll z-[60] w-max max-w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-8px_rgba(27,26,23,0.22)] animate-in fade-in-0 zoom-in-95 duration-150",
                             menuClassName
                         )}
                     >

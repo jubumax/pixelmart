@@ -137,8 +137,10 @@ export default function AdminReviewsPage() {
                                                 ))}
                                             </div>
                                         </td>
-                                        <td className="max-w-xs truncate px-5 py-4 text-foreground/85">
-                                            {r.comment}
+                                        <td className="max-w-xs px-5 py-4 text-foreground/85">
+                                            <p className="line-clamp-2 cursor-help" title={r.comment}>
+                                                {r.comment}
+                                            </p>
                                         </td>
                                         <td className="px-5 py-4 text-muted-foreground">
                                             {formatDate(r.createdAt)}
@@ -179,6 +181,19 @@ export default function AdminReviewsPage() {
                 title="Remove Review"
             >
                 <form onSubmit={handleRemove} className="space-y-4">
+                    {removing && (
+                        <div className="rounded-xl border bg-muted/40 p-4 text-sm">
+                            <p className="font-medium">
+                                {removing.buyerName}{" "}
+                                <span className="font-normal text-muted-foreground">
+                                    on {removing.productName || "a product"} · {removing.rating}/5
+                                </span>
+                            </p>
+                            <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-line break-words leading-relaxed text-foreground/85">
+                                {removing.comment}
+                            </p>
+                        </div>
+                    )}
                     <p className="text-sm text-muted-foreground">
                         Specify why this review violates PixelMart guidelines (minimum 5 characters).
                     </p>

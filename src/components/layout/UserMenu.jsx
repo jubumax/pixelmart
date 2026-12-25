@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, LayoutDashboard, LogOut, User } from "lucide-react";
 import UserAvatar from "@/components/common/UserAvatar";
-import { dashboardPath } from "@/constants/roles";
+import { dashboardPath, profilePath } from "@/constants/roles";
 import { DURATION, EASE } from "@/constants/motion";
 
 export default function UserMenu({ user, onLogout }) {
@@ -110,7 +110,7 @@ export default function UserMenu({ user, onLogout }) {
                 type="button"
                 role="menuitem"
                 className={itemClass}
-                onClick={() => go("/profile")}
+                onClick={() => go(profilePath(user.role))}
               >
                 <User className={iconClass} /> Profile
               </button>

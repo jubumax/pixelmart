@@ -192,6 +192,29 @@ export default function AdminOrdersPage() {
                             ))}
                         </div>
 
+                        <dl className="grid gap-3 rounded-xl border p-4 sm:grid-cols-2">
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    Payment Status
+                                </dt>
+                                <dd className="mt-1 capitalize">{selected.payment?.status || "—"}</dd>
+                            </div>
+                            <div>
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    Gateway
+                                </dt>
+                                <dd className="mt-1 capitalize">{selected.payment?.gateway || "—"}</dd>
+                            </div>
+                            <div className="sm:col-span-2">
+                                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                                    Transaction ID
+                                </dt>
+                                <dd className="mt-1 break-all font-mono text-xs">
+                                    {selected.payment?.transactionId || "—"}
+                                </dd>
+                            </div>
+                        </dl>
+
                         <div className="flex justify-between border-t border-dashed pt-3 text-base font-semibold">
                             <span>Total</span>
                             <span className="font-heading text-xl tabular-nums">

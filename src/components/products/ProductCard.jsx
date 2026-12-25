@@ -70,8 +70,8 @@ export default function ProductCard({ product }) {
                     <span className="truncate text-muted-foreground">by {sellerName}</span>
                 </div>
 
-                <div className="mt-auto flex items-end justify-between border-t border-dashed pt-4">
-                    <div className="flex items-baseline gap-2">
+                <div className="mt-auto border-t border-dashed pt-4">
+                    <div className="flex flex-wrap items-baseline gap-x-2">
                         <span className="text-xl font-semibold tabular-nums">
                             {formatPrice(finalPrice)}
                         </span>
@@ -83,10 +83,13 @@ export default function ProductCard({ product }) {
                         )}
                     </div>
 
-                    <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
+                    <span className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border bg-background text-sm font-medium">
+                        View Details
+                        <ArrowUpRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-foreground transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                    </span>
                 </div>
             </div>
         </article>

@@ -13,8 +13,10 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { Select } from "@/components/ui/select";
+import { useConfirm } from "@/hooks/useConfirm";
 
 export default function AdminSellerApplicationsPage() {
+    const { confirm, confirmDialog } = useConfirm();
     const [statusFilter, setStatusFilter] = useState("pending");
 
     const [rejecting, setRejecting] = useState(null);
@@ -34,15 +36,25 @@ export default function AdminSellerApplicationsPage() {
     const pagination = data?.pagination || { page: 1, totalPages: 1, total: 0, limit: 12 };
 
     const handleApprove = async (app) => {
+        const ok = await confirm({
+            title: "Approve application?",
+            message: `Approve "${app.storeName}"? The applicant's account will be upgraded to Seller immediately.`,
+            confirmLabel: "Approve & Upgrade",
+        });
+
+        if (!ok) return;
         setBusyId(app.id);
+
         try {
             await authFetch(`/admin/seller-applications/${app.id}/approve`, {
                 method: "PATCH",
             });
             toast.success(`${app.storeName} approved! User upgraded to Seller.`);
             await loadApps(pagination.page);
+
         } catch (err) {
             toast.error(err.message || "Could not approve application.");
+
         } finally {
             setBusyId(null);
         }
@@ -70,6 +82,7 @@ export default function AdminSellerApplicationsPage() {
 
     return (
         <div className="space-y-5">
+            {confirmDialog}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 className="font-heading text-xl font-semibold">
@@ -108,14 +121,13 @@ export default function AdminSellerApplicationsPage() {
                                 <div className="flex items-start justify-between gap-4">
                                     <div>
                                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-secondary">
-                                            {app.primaryCategory}
+                                            {app.primaryCategoryName || app.primaryCategory}
                                         </p>
                                         <h3 className="mt-1 font-heading text-xl font-semibold">
                                             {app.storeName}
                                         </h3>
                                         <p className="text-xs text-muted-foreground">
-                                            {app.userName || app.applicantName} •{" "}
-                                            {app.userEmail || app.applicantEmail}
+                                            {app.applicant?.name} • {app.applicant?.email}
                                         </p>
                                     </div>
                                     <StatusBadge status={app.status} />
