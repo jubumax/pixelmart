@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 
-export async function getFeaturedCreators(limit = 6) {
+export async function getFeaturedCreators(limit = 5) {
     const data = await apiFetch(`/creators/featured?limit=${limit}`, {
         revalidate: 30,
     });

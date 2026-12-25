@@ -13,6 +13,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import StarPicker from "@/components/common/StarPicker";
 
 export default function BuyerReviewsPage() {
     const { confirm, confirmDialog } = useConfirm();
@@ -239,24 +240,8 @@ export default function BuyerReviewsPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                         <label className="text-sm font-medium">Rating</label>
-                        <div className="mt-2 flex gap-1.5">
-                            {[1, 2, 3, 4, 5].map((star) => (
-                                <button
-                                    key={star}
-                                    type="button"
-                                    onClick={() => setRating(star)}
-                                    className="rounded p-1"
-                                >
-                                    <Star
-                                        className={cn(
-                                            "size-6",
-                                            star <= rating
-                                                ? "fill-warning text-warning"
-                                                : "text-border"
-                                        )}
-                                    />
-                                </button>
-                            ))}
+                        <div className="mt-2">
+                            <StarPicker value={rating} onChange={setRating} />
                         </div>
                     </div>
 

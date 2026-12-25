@@ -1,8 +1,12 @@
 "use client";
 
+import { clearCompareStore } from "@/components/providers/CompareProvider";
 import { authClient } from "@/lib/auth-client";
 
-const logout = () => authClient.signOut();
+const logout = async () => {
+  clearCompareStore();
+  return authClient.signOut();
+};
 
 export function useAuth() {
   const { data, isPending, refetch } = authClient.useSession();

@@ -9,17 +9,16 @@ import { getFeaturedCreators } from "@/services/creatorService";
 const shell = {
     eyebrow: "Creators",
     title: "Meet the people behind the files",
-    description:
-        "Independent sellers with the most published products on PixelMart.",
+    description: "Our top 5 sellers by sales on PixelMart.",
 };
 
-const gridClass = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6";
+const gridClass = "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5";
 
 export function FeaturedCreatorsSkeleton() {
     return (
         <SectionShell {...shell}>
             <div className={gridClass} role="status" aria-label="Loading creators">
-                {Array.from({ length: 6 }, (_, i) => (
+                {Array.from({ length: 5 }, (_, i) => (
                     <div
                         key={i}
                         className="h-60 animate-pulse rounded-2xl border bg-card"
@@ -32,7 +31,7 @@ export function FeaturedCreatorsSkeleton() {
 
 export default async function FeaturedCreators() {
     const { data: creators, failed } = await loadSafely(
-        () => getFeaturedCreators(6),
+        () => getFeaturedCreators(5),
         "Featured creators"
     );
 

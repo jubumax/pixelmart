@@ -13,34 +13,13 @@ import { apiFetch } from "@/lib/api";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/hooks/useConfirm";
+import StarPicker from "@/components/common/StarPicker";
 
-function StarPicker({ value, onChange }) {
-    return (
-        <div className="flex items-center gap-1" role="radiogroup" aria-label="Select rating">
-            {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                    key={star}
-                    type="button"
-                    onClick={() => onChange(star)}
-                    aria-label={`${star} star${star > 1 ? "s" : ""}`}
-                    className="rounded p-0.5 transition-transform hover:scale-110"
-                >
-                    <Star
-                        className={cn(
-                            "size-6",
-                            star <= value
-                                ? "fill-warning text-warning"
-                                : "text-border hover:text-warning/60"
-                        )}
-                    />
-                </button>
-            ))}
-        </div>
-    );
-}
 
 export default function ProductReviews({ productId, sellerId }) {
     const { user } = useAuth();
+    const { confirm, confirmDialog } = useConfirm();
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState("");
     const [editingId, setEditingId] = useState(null);
@@ -116,6 +95,14 @@ export default function ProductReviews({ productId, sellerId }) {
     };
 
     const handleDelete = async (id) => {
+        const ok = await confirm({
+            title: "Delete review?",
+            message: "Your review will be permanently removed and cannot be restored.",
+            confirmLabel: "Delete review",
+            destructive: true,
+        });
+        if (!ok) return;
+
         try {
             await authFetch(`/reviews/${id}`, { method: "DELETE" });
             toast.success("Review deleted.");
@@ -128,17 +115,19 @@ export default function ProductReviews({ productId, sellerId }) {
 
     return (
         <section className="mt-14 border-t border-dashed pt-10" id="reviews">
-            <div className="grid gap-10 lg:grid-cols-12">
+            {confirmDialog}
+
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
+                Verified Reviews
+            </p>
+            <h2 className="mt-2 font-heading text-2xl font-semibold">
+                Customer feedback ({total})
+            </h2>
+
+            <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-start">
                 {/* Summary & breakdown */}
                 <div className="lg:col-span-4">
-                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-secondary">
-                        Verified Reviews
-                    </p>
-                    <h2 className="mt-2 font-heading text-2xl font-semibold">
-                        Customer feedback ({total})
-                    </h2>
-
-                    <div className="mt-6 space-y-2.5 rounded-2xl border bg-card p-5">
+                    <div className="space-y-2.5 rounded-2xl border bg-card p-5">
                         {[5, 4, 3, 2, 1].map((star) => {
                             const count = breakdown[star] || 0;
                             const pct = total > 0 ? Math.round((count / total) * 100) : 0;

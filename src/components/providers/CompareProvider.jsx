@@ -10,6 +10,8 @@ const CompareContext = createContext(null);
 
 const compareStore = createLocalArrayStore(STORAGE_KEY, (items) => items.slice(0, MAX_COMPARE));
 
+export const clearCompareStore = () => compareStore.set([]);
+
 export function CompareProvider({ children }) {
     const items = useSyncExternalStore(
         compareStore.subscribe,
