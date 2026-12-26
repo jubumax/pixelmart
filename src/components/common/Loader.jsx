@@ -3,9 +3,16 @@
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { getPageName } from "@/lib/pageName";
+import HomeLoader from "@/components/home/HomeLoader";
 
 export default function Loader({ name, label, fullScreen = false, className }) {
     const pathname = usePathname();
+
+    // the homepage shows the progress pill instead of the spinner
+    if (pathname === "/" && name === undefined && label === undefined) {
+        return <HomeLoader />;
+    }
+
     const pageName = name ?? getPageName(pathname);
 
     return (

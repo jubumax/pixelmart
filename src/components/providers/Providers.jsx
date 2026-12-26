@@ -6,6 +6,7 @@ import CompareBar from "@/components/common/CompareBar";
 import { CartProvider } from "@/components/providers/CartProvider";
 import { CompareProvider } from "@/components/providers/CompareProvider";
 import { WishlistProvider } from "@/components/providers/WishlistProvider";
+import "@/lib/intro";
 
 export default function Providers({ children }) {
     return (
