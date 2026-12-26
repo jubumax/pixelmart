@@ -80,13 +80,16 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground font-sans;
   }
+
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
   }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -113,6 +116,7 @@
 /* same spacing in all section */
 @utility section-y {
   padding-block: 4rem;
+
   @media (min-width: 768px) {
     padding-block: 6rem;
   }
@@ -122,20 +126,148 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--foreground) 28%, transparent) transparent;
 }
+
 @supports selector(::-webkit-scrollbar) {
   .thin-scroll {
     scrollbar-width: auto;
     scrollbar-color: auto;
   }
+
   .thin-scroll::-webkit-scrollbar {
     width: 5px;
   }
+
   .thin-scroll::-webkit-scrollbar-track {
     background: transparent;
     margin-block: 8px;
   }
+
   .thin-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: color-mix(in oklab, var(--foreground) 28%, transparent);
+  }
+}
+
+
+/* soft blinking for the slow-network note -- [connected to SlowNote.jsx -- <span> Taking longer... </span> this part] */
+/* .pm-beep {
+  animation: pm-beep 1.6s ease-in-out infinite;
+}
+
+@keyframes pm-beep {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-beep {
+    animation: none;
+  }
+} */
+
+/* PixelMart loader: the four logo parts spread out, turn and settle */
+.pm-logo-loader {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  animation: pm-turn 6s infinite cubic-bezier(0.3, 1, 0, 1);
+}
+
+.pm-logo-loader>span {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  animation: pm-spread 1.5s infinite cubic-bezier(0.3, 1, 0, 1);
+}
+
+/* the four parts of the logo, in the same corners as the logo */
+.pm-logo-loader>span:nth-child(1) {
+  top: 0;
+  left: 0;
+  --x: -1;
+  --y: -1;
+  background: var(--foreground);
+}
+
+.pm-logo-loader>span:nth-child(2) {
+  top: 0;
+  right: 0;
+  --x: 1;
+  --y: -1;
+  background: var(--primary);
+}
+
+.pm-logo-loader>span:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  --x: -1;
+  --y: 1;
+  background: var(--secondary);
+}
+
+.pm-logo-loader>span:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  --x: 1;
+  --y: 1;
+  border: 3px solid var(--foreground);
+}
+
+/* every part moves away from the centre, then comes back */
+@keyframes pm-spread {
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  33%,
+  66% {
+    transform: translate(calc(var(--x) * 10px), calc(var(--y) * 10px));
+  }
+}
+
+/* while spread out, the whole group turns 90 degrees (4 turns = 1 full circle) */
+@keyframes pm-turn {
+
+  0%,
+  8.25% {
+    transform: rotate(0deg);
+  }
+
+  16.5%,
+  33.25% {
+    transform: rotate(90deg);
+  }
+
+  41.5%,
+  58.25% {
+    transform: rotate(180deg);
+  }
+
+  66.5%,
+  83.25% {
+    transform: rotate(270deg);
+  }
+
+  91.5%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pm-logo-loader,
+  .pm-logo-loader>span {
+    animation: none;
   }
 }

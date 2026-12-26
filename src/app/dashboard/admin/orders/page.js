@@ -2,7 +2,8 @@
 
 import Loader from "@/components/common/Loader";
 import { useCallback, useState } from "react";
-import { Eye, Search, ShoppingBag } from "lucide-react";
+import { ExternalLink, Eye, Search, ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import EmptyState from "@/components/common/EmptyState";
 import Pagination from "@/components/common/Pagination";
@@ -178,13 +179,26 @@ export default function AdminOrdersPage() {
                                     className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0"
                                 >
                                     <div>
-                                        <p className="font-medium">{item.name}</p>
+                                        <p>
+                                            <Link
+                                                href={`/products/${item.productId}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title="Open product page"
+                                                className="group inline-flex items-center gap-1.5 font-medium transition-colors hover:text-primary-ink"
+                                            >
+                                                <span className="underline-offset-4">{item.name}</span>
+                                                <ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary-ink" />
+                                            </Link>
+                                        </p>
+
                                         <p className="text-xs text-muted-foreground">
                                             Seller: {item.sellerName} • Fee:{" "}
                                             {formatPrice(item.commission)} • Net:{" "}
                                             {formatPrice(item.sellerEarning)}
                                         </p>
                                     </div>
+
                                     <span className="font-semibold tabular-nums">
                                         {formatPrice(item.price)}
                                     </span>

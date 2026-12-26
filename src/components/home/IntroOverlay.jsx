@@ -1,5 +1,6 @@
 import ProgressPill from "@/components/home/ProgressPill";
 import { cn } from "@/lib/utils";
+import SlowNote from "@/components/home/SlowNote";
 
 export const INTRO_TEXT = "Multi-vendor marketplace for digital assets";
 
@@ -21,11 +22,12 @@ export default function IntroOverlay({ pct, leaving = false, text = INTRO_TEXT }
             >
                 <div
                     className={cn(
-                        "transition-all duration-500 ease-out",
+                        "relative transition-all duration-500 ease-out",
                         leaving && "-translate-y-3 scale-95 opacity-0"
                     )}
                 >
                     <ProgressPill text={text} pct={pct} size="lg" />
+                    <SlowNote />
                 </div>
             </div>
         </>

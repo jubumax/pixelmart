@@ -14,6 +14,7 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { authFetch } from "@/lib/authFetch";
 import { formatDate, formatPrice } from "@/lib/format";
 import { Select } from "@/components/ui/select";
+import { Tip } from "@/components/ui/tooltip";
 
 export default function AdminCouponsPage() {
     const { confirm, confirmDialog } = useConfirm();
@@ -275,14 +276,17 @@ export default function AdminCouponsPage() {
                                             >
                                                 {c.active ? "Pause" : "Activate"}
                                             </Button>
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                className="text-destructive"
-                                                onClick={() => handleDelete(c.code)}
-                                            >
-                                                <Trash2 className="size-3.5" />
-                                            </Button>
+
+                                            <Tip label="Delete">
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    className="text-destructive"
+                                                    onClick={() => handleDelete(c.code)}
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </Tip>
                                         </div>
                                     </td>
                                 </tr>
