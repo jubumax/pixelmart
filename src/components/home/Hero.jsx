@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Container from "@/components/common/Container";
 import SearchBar from "@/components/common/SearchBar";
-import HeroProgressBadge from "@/components/home/HeroProgressBadge";
+import ProgressPill from "@/components/home/ProgressPill";
 import HeroVisual from "@/components/home/HeroVisual";
 import { buttonVariants } from "@/components/ui/button";
 import { popularSearches } from "@/constants/siteContent";
@@ -17,9 +17,9 @@ export default function Hero() {
 
             <Container className="grid items-center gap-12 py-14 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-20">
                 <div>
-                    <HeroProgressBadge text="Multi-vendor marketplace for digital assets" />
+                    {/* <ProgressPill text="Multi-vendor marketplace for digital assets" /> */}
 
-                    <h1 className="heading-display mt-6">
+                    <h1 className="heading-display -mt-3">
                         Discover digital assets{" "}
                         <span className="relative inline-block">
                             crafted
@@ -61,7 +61,7 @@ export default function Hero() {
                         ))}
                     </div>
 
-                    <div className="mt-8 flex flex-wrap gap-3">
+                    <div className="mt-14 flex flex-wrap gap-3">
                         <Link href="/explore" className={buttonVariants({ size: "lg" })}>
                             Explore Products <ArrowRight className="size-4" />
                         </Link>

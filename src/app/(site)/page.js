@@ -18,10 +18,12 @@ import TrendingProducts, {
     TrendingProductsSkeleton,
 } from "@/components/home/TrendingProducts";
 import WhyChoose from "@/components/home/WhyChoose";
+import PageIntro from "@/components/home/PageIntro";
 
 export default function Home() {
     return (
         <>
+            <PageIntro />
             <Hero />
 
             <Suspense fallback={<FeaturedProductsSkeleton />}>

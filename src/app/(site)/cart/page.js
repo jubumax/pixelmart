@@ -44,7 +44,7 @@ export default function CartPage() {
                         <h1 className="mt-2 heading-section">Your digital bag</h1>
                     </div>
                     {items.length > 0 && (
-                        <Button variant="ghost" size="sm" onClick={clearCart}>
+                        <Button className="hover:text-destructive" variant="outline" size="sm" onClick={clearCart}>
                             Clear cart
                         </Button>
                     )}
@@ -120,7 +120,7 @@ export default function CartPage() {
                                             type="button"
                                             onClick={() => removeItem(item.id)}
                                             aria-label={`Remove ${item.name}`}
-                                            className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-destructive"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:border-destructive/40 focus-visible:bg-destructive/10 focus-visible:text-destructive focus-visible:outline-none"
                                         >
                                             <Trash2 className="size-3.5" />
                                             Remove
